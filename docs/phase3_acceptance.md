@@ -4,7 +4,7 @@ Decision (2026-12-13): separate engineering readiness (3A) from investment resea
 
 ## Phase 3A — Engineering readiness
 
-Status: pending final integrated validation.
+Status: integrated validation passed on ARIA (2026-12-13); exact local revision confirmation and explicit merge approval pending.
 
 | Acceptance criterion | Evidence / status |
 | --- | --- |
@@ -13,11 +13,11 @@ Status: pending final integrated validation.
 | Official repair coverage | 711/711 targeted observations recovered |
 | Existing regression and pipeline tests | 20 passed on ARIA before finalizer changes |
 | Snapshot-specific parser and calendar tests | 3 passed separately |
-| Combined test suite at current branch head | Pending |
-| Modular engine runs for both distribution scenarios | Pending |
-| Accounting reconciliation, zero incomplete valuation days, terminal date | Pending |
+| Combined test suite | 23 passed, 108 deprecation warnings, 50.26 seconds on ARIA |
+| Modular engine runs for both distribution scenarios | Both passed; zero outstanding repair dates and symbol-date checks |
+| Accounting reconciliation, zero incomplete valuation days, terminal date | Both passed; terminal date 2026-12-11 |
 | Fail-closed primary adapter | Implemented; regression test included |
-| No raw market data or personal output committed | Required at sign-off |
+| No raw market data or personal output committed | Verified in reviewed remote tree; only .gitkeep placeholders in raw/processed/outputs |
 | Review and merge | Pending explicit approval |
 
 Run from the repository root on ARIA, after updating the development branch and installing the data/dev extras. Extract the previously supplied local package under data/processed (never commit it).
@@ -30,6 +30,12 @@ python scripts/validate_prepared.py --prepared data/processed/phase3_exploratory
 ```
 
 Expected: 23 passing tests, zero planned price repairs, two successful exploratory runs, accounting reconciliation passed, no incomplete valuation days, terminal date 2026-12-11, primary_ready false. Investigate any divergence; equality of the scenario returns is not a pass condition. Record the exact commit and actual outputs before marking 3A complete. Existing NumPy timedelta deprecation warnings are tracked for Phase 5 compatibility work; failures are not waived.
+
+### Integrated validation record (2026-12-13)
+
+User-supplied ARIA terminal output confirms the 23-test suite passed in 50.26 seconds. Both lower and upper exploratory scenarios returned zero repair dates, zero symbol-date checks, successful accounting reconciliation, zero incomplete valuation days, terminal date 2026-12-11, and primary_ready false. Both reported the same terminal value; numerical performance is retained locally and is not a certification criterion. The three investment-research blockers remain in both outputs.
+
+The expected tested remote revision is `675bb5077695ceb3edc9bd185ded8768b873bd01`. The local git rev-parse HEAD output was not included, so exact local revision identity is pending confirmation. The 108 warnings are NumPy timedelta deprecations; address them in Phase 5, not by suppressing warnings. This validation record is based on the supplied terminal output, not a separate independent rerun. No strategy code or configuration is changed by recording it.
 
 ## Phase 3B — Investment research readiness
 
