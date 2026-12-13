@@ -1,0 +1,8 @@
+warmup_start: '2020-12-01'
+test_start: '2022-01-01'
+test_end: '2026-12-11'
+allow_reduced_universe: false
+allow_constant_liquid_yield_fallback: false
+strict_liquid_return_continuity: true
+require_volume: true
+fund_taxes_from_portfolio: false

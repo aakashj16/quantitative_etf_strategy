@@ -221,3 +221,25 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project-specific local data, outputs and credentials
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/outputs/*
+!/outputs/.gitkeep
+/yahoo_v6_results/
+/v6_real_results/
+*.zip
+*.tar.gz
+.env.*
+!.env.example
+secrets/
+credentials.json
+*.pem
+*.key
+configs/local.yaml
+configs/local.yml
+logs/
+*.log

@@ -1,0 +1,20 @@
+# Frozen V6 investment parameters; not optimised on the evaluation period.
+starting_capital: 50000.0
+max_slots: 2
+short_window: 63
+long_window: 126
+vol_window: 63
+trend_window: 200
+trailing_stop_pct: 0.08
+max_stop_pct: 0.10
+gold_stop_pct: 0.10
+atr_window: 20
+atr_multiplier: 2.5
+keep_rank_buffer: 3
+caution_drawdown: -0.15
+caution_recovery: -0.10
+caution_max_equity_weight: 0.50
+hard_capital_floor_pct: -0.25
+permanent_survival_lock: true
+use_temp_peak_halt: false
+slippage_rate: 0.001
