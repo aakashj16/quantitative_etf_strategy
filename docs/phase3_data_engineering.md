@@ -1,4 +1,6 @@
-# Phase 3 — Data engineering and research readiness
+# Phase 3 — Data engineering methodology
+
+See [Phase 3 acceptance gates](phase3_acceptance.md) for the separate engineering and investment-research sign-offs.
 
 The frozen V6 strategy is unchanged. This phase builds a local exploratory dataset; it does not certify investment results. Never commit raw or processed market data, provider exports, or personal research output.
 
@@ -16,8 +18,8 @@ python scripts/finalize_data.py \
   --fund data/raw/NAVAprilHistory-9713122026.xls \
   --output data/processed/phase3_exploratory
 pytest -q
-python scripts/validate_prepared.py --prepared data/processed/phase3_exploratory/lower --run-exploratory
-python scripts/validate_prepared.py --prepared data/processed/phase3_exploratory/upper --run-exploratory
+python scripts/validate_prepared.py --prepared data/processed/phase3_exploratory/lower --run-exploratory --verify-accounting
+python scripts/validate_prepared.py --prepared data/processed/phase3_exploratory/upper --run-exploratory --verify-accounting
 ```
 
 The snapshot-specific builder validates the dates inside each official NSE report, including the legacy Bhavcopy for 2021-11-04. It requires all targeted repairs, prefers exchange observations over vendor data for every available official row, records material conflicts and source hashes, and rejects nonpositive volume or invalid OHLC. The earlier Google Finance patch is superseded by official reports. It emits lower and upper distribution-conflict scenarios, each with a quality report and provenance manifest.
