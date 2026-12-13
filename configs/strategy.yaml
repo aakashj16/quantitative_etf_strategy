@@ -1,4 +1,4 @@
-# Frozen V6 investment parameters; not optimised on the evaluation period.
+# Frozen V6 investment parameters; not optimised on evaluation data.
 starting_capital: 50000.0
 max_slots: 2
 short_window: 63

@@ -5,4 +5,5 @@ allow_reduced_universe: false
 allow_constant_liquid_yield_fallback: false
 strict_liquid_return_continuity: true
 require_volume: true
+require_complete_calendar: true
 fund_taxes_from_portfolio: false
