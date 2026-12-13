@@ -3,19 +3,19 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set, Tuple
 import numpy as np
 import pandas as pd
+
 from quantitative_etf.constants import *
 from quantitative_etf.config import StrategyConfig
 from quantitative_etf.orders import PendingOrder, merge_pending_orders
 from quantitative_etf.strategy import AdaptiveETFMomentumStrategyV6
 from quantitative_etf.backtest import run_backtest, _estimate_incremental_terminal_tax
 from quantitative_etf.ablation import run_ablation_study
-from quantitative_etf.taxation import RealizedLot
+from quantitative_etf.taxation import RealizedLot, DividendEvent, IndianETFTaxEngine
 from quantitative_etf.portfolio import TaxLot
-from quantitative_etf.transaction_costs import calculate_zerodha_etf_cost_breakdown
-from quantitative_etf.utils import DataValidationError
+from quantitative_etf.transaction_costs import calculate_zerodha_etf_cost_breakdown, calculate_zerodha_etf_cost
+from quantitative_etf.utils import DataValidationError, is_valid_price, get_indian_fy
 from quantitative_etf.synthetic import _build_synthetic_data
 from quantitative_etf.evaluation import _assert_full_accounting_reconciliation
-
 
 def test_v5_regression_suite() -> None:
     syn = _build_synthetic_data(n_days=420, start="2021-01-01")

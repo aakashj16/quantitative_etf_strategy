@@ -4,7 +4,6 @@ from typing import Dict, List, Optional, Set, Tuple
 import numpy as np
 import pandas as pd
 
-
 class DataValidationError(ValueError):
     """Raised when market data fails completeness, point-in-time, or integrity checks."""
 

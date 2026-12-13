@@ -3,9 +3,8 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set, Tuple
 import numpy as np
 import pandas as pd
-from .constants import *  # Frozen market constants and order priorities
 
-
+from .constants import *
 @dataclass
 class PendingOrder:
     target_weights: Dict[str, float]
@@ -20,7 +19,6 @@ class PendingOrder:
     deferred_buy_symbols: Set[str] = field(default_factory=set)
     cancelled_buy_symbols: Set[str] = field(default_factory=set)  # Blocks further buying on failed revalidation
     deferred_sessions: int = 0
-
 
 def _stricter_cap(cap_a: Optional[float], cap_b: Optional[float]) -> Optional[float]:
     if cap_a is None:

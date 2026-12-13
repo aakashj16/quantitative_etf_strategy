@@ -4,7 +4,6 @@ from typing import Dict, List, Optional, Set, Tuple
 import numpy as np
 import pandas as pd
 
-
 @dataclass
 class StrategyConfig:
     name: str = "Complete V6 Strategy"

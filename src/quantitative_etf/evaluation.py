@@ -3,11 +3,11 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set, Tuple
 import numpy as np
 import pandas as pd
-from .portfolio import PortfolioState
-from .utils import is_valid_price
 
-
+from .utils import DataValidationError, is_valid_price, get_indian_fy
+from .portfolio import PortfolioState, TaxLot
 def evaluate_performance(primary_curve, gross_eq_series, ext_after_tax_curve, config, strat, benchmark_curve):
+
     clean_eq = primary_curve.dropna()
     years = max((clean_eq.index[-1] - clean_eq.index[0]).days / 365.25, 1.0 / 252.0)
     final_val = float(clean_eq.iloc[-1])
@@ -59,11 +59,12 @@ def evaluate_performance(primary_curve, gross_eq_series, ext_after_tax_curve, co
         "sharpe_rf": round(sharpe_rf, 2),
         "sortino": round(sortino, 2) if np.isfinite(sortino) else np.nan,
         "calmar": round(calmar, 2) if np.isfinite(calmar) else np.nan,
+        "orders": len([t for t in strat.state.trade_log if t["side"] in {"BUY", "SELL", "SELL_FOR_TAX"}]),
+        "fees_paid": round(strat.state.total_fees_paid, 2),
         "ann_turnover_pct": round(ann_turnover_pct, 1),
         "excess_cagr_pct": excess_cagr_pct,
         "rolling_1y_beat_pct": rolling_1y_beat_pct,
     }
-
 
 def _assert_full_accounting_reconciliation(res: dict, final_close: Dict[str, float]) -> None:
     st: PortfolioState = res["state"]
@@ -97,6 +98,5 @@ def _assert_full_accounting_reconciliation(res: dict, final_close: Dict[str, flo
         assert abs(res["total_assessed_realized_tax"] - tax_sum) < 0.05
         expected_net = actual_gross - res["outstanding_tax_payable"] - res["terminal_fy_tax_provision"]
         assert abs(float(res["equity_curve"].iloc[-1]) - expected_net) < 0.05
-
 
 assert_accounting_reconciliation = _assert_full_accounting_reconciliation

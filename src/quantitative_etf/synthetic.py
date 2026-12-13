@@ -3,9 +3,8 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set, Tuple
 import numpy as np
 import pandas as pd
-from .constants import *  # Frozen market constants and order priorities
 
-
+from .constants import *
 def _build_synthetic_data(n_days: int = 420, start: str = "2021-01-01") -> Dict[str, object]:
     dates = pd.bdate_range(start, periods=n_days)
     close_dict = {}
@@ -29,6 +28,5 @@ def _build_synthetic_data(n_days: int = 420, start: str = "2021-01-01") -> Dict[
         "liquid_total_return": liquid_tr,
         "nse_calendar": dates,
     }
-
 
 build_synthetic_data = _build_synthetic_data

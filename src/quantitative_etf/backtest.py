@@ -3,17 +3,16 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set, Tuple
 import numpy as np
 import pandas as pd
-from .constants import *  # Frozen market constants and order priorities
+
+from .constants import *
+from .utils import DataValidationError, is_valid_price, get_indian_fy
+from .orders import PendingOrder, _stricter_cap, merge_pending_orders
+from .transaction_costs import calculate_zerodha_etf_cost_breakdown, calculate_zerodha_etf_cost
+from .taxation import RealizedLot, DividendEvent, IndianETFTaxEngine
 from .config import StrategyConfig
 from .data_validator import validate_market_data
-from .orders import PendingOrder, merge_pending_orders
 from .strategy import AdaptiveETFMomentumStrategyV6
-from .taxation import RealizedLot, IndianETFTaxEngine
-from .transaction_costs import calculate_zerodha_etf_cost_breakdown
-from .utils import is_valid_price, get_indian_fy
 from .evaluation import evaluate_performance
-
-
 def _estimate_incremental_terminal_tax(
     strat: AdaptiveETFMomentumStrategyV6,
     investor_slab_rate: float,
@@ -285,9 +284,7 @@ def run_backtest(
                     ext_after_tax_curve.loc[mask] -= fy_tax
                 else:
                     ext_after_tax_curve.iloc[-1] -= fy_tax
-
     metrics = evaluate_performance(primary_curve, gross_eq_series, ext_after_tax_curve, config, strat, benchmark_curve)
-
     return {
         "name": config.name,
         "tax_funding_mode": (
@@ -304,8 +301,6 @@ def run_backtest(
         "outstanding_tax_payable": round(outstanding_tax_payable, 2),
         "terminal_fy_tax_provision": round(terminal_fy_tax_provision, 2),
         "est_unrealized_terminal_tax": round(est_unrealized_tax, 2),
-        "orders": len([t for t in strat.state.trade_log if t["side"] in {"BUY", "SELL", "SELL_FOR_TAX"}]),
-        "fees_paid": round(strat.state.total_fees_paid, 2),
         "incomplete_valuation_days": incomplete_valuation_days,
         "final_mode": strat.state.mode,
         "ending_cash": round(strat.state.cash, 2),
