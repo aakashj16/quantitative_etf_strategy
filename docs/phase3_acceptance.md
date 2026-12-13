@@ -4,7 +4,7 @@ Decision (2026-12-13): separate engineering readiness (3A) from investment resea
 
 ## Phase 3A — Engineering readiness
 
-Status: integrated validation passed on ARIA (2026-12-13); exact local revision confirmation and explicit merge approval pending.
+Status: approved (2026-12-13). All engineering acceptance checks passed on ARIA; the user confirmed the exact tested revision and explicitly approved the fast-forward merge. Phase 3B remains open.
 
 | Acceptance criterion | Evidence / status |
 | --- | --- |
@@ -18,7 +18,7 @@ Status: integrated validation passed on ARIA (2026-12-13); exact local revision 
 | Accounting reconciliation, zero incomplete valuation days, terminal date | Both passed; terminal date 2026-12-11 |
 | Fail-closed primary adapter | Implemented; regression test included |
 | No raw market data or personal output committed | Verified in reviewed remote tree; only .gitkeep placeholders in raw/processed/outputs |
-| Review and merge | Pending explicit approval |
+| Review and merge | Approved by repository owner on 2026-12-13 |
 
 Run from the repository root on ARIA, after updating the development branch and installing the data/dev extras. Extract the previously supplied local package under data/processed (never commit it).
 
@@ -35,7 +35,7 @@ Expected: 23 passing tests, zero planned price repairs, two successful explorato
 
 User-supplied ARIA terminal output confirms the 23-test suite passed in 50.26 seconds. Both lower and upper exploratory scenarios returned zero repair dates, zero symbol-date checks, successful accounting reconciliation, zero incomplete valuation days, terminal date 2026-12-11, and primary_ready false. Both reported the same terminal value; numerical performance is retained locally and is not a certification criterion. The three investment-research blockers remain in both outputs.
 
-The expected tested remote revision is `675bb5077695ceb3edc9bd185ded8768b873bd01`. The local git rev-parse HEAD output was not included, so exact local revision identity is pending confirmation. The 108 warnings are NumPy timedelta deprecations; address them in Phase 5, not by suppressing warnings. This validation record is based on the supplied terminal output, not a separate independent rerun. No strategy code or configuration is changed by recording it.
+The user confirmed local git rev-parse HEAD equals `675bb5077695ceb3edc9bd185ded8768b873bd01` on 2026-12-13. The subsequent changes are documentation-only. The repository owner explicitly approved Phase 3A and its merge into main. The 108 warnings are NumPy timedelta deprecations; address them in Phase 5, not by suppressing warnings. This validation record is based on the supplied terminal output, not a separate independent rerun. No strategy code or configuration is changed by recording it.
 
 ## Phase 3B — Investment research readiness
 
