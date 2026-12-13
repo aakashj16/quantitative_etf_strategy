@@ -1,6 +1,6 @@
 # Phase 4 — Exploratory experimentation protocol
 
-Status: implementation initiated after Phase 3A approval on 2026-12-13. Phase 3B remains open. Do not use these results to deploy capital.
+Status: initial benchmark and ablation implementation validated on ARIA on 2026-12-13; descriptive analysis and execution-cost sensitivity added. Phase 3B remains open. Do not use these results to deploy capital.
 
 ## Fixed design
 
@@ -38,4 +38,25 @@ Omit --include-ablation to run only the five benchmarks. Output directories must
 - Document limitations, especially non-independent rolling windows, overlapping market regimes, historical calendar and corporate actions, and LIQUIDBEES entitlement and reinvestment.
 - Phase 4 sign-off requires reproducible local results and review; Phase 3B remains mandatory before primary investment research.
 
-No empirical Phase 4 results are asserted until the new runner has been executed. Existing Phase 3A evidence remains unchanged.
+## Integrated validation and descriptive analysis
+
+User-supplied terminal output: 26 tests passed (118 existing-class deprecation warnings), 57.12 seconds; 32/32 portfolio runs reconciled. Both manifests identify commit `5e5ce99a34a8eb648649026ed109df0e4e8482ac` with clean tracked worktree. All 42 output CSV checksums and 18 prepared-data input checksums were independently matched; terminal values, maximum drawdowns and rolling returns were independently recalculated. Each scenario has 1,226 evaluation sessions. No raw market data or performance figures are committed.
+
+The analysis module was executed independently on both supplied result packages. It verifies output hashes and benchmark input hash and generates annual returns, volatility, rolling 252-session returns and beat rates, drawdown episodes, conditional regime statistics, ablation deltas and cost/tax summaries. The prior 63-session Nifty return (strictly lagged by one session) defines bullish (>5%), bearish (<-5%) or sideways (otherwise). These descriptive thresholds were chosen after the initial benchmark results, not preregistered confirmatory hypotheses. Regime means are daily basis points, not continuous holding-period returns. The first return includes entry costs. Tax estimates assume the configured 30% slab and zero equity LTCG exemption override; they are not personalized tax calculations. The terminal tax-adjusted proxy subtracts estimated incremental terminal tax from externally funded after-tax equity, excludes liquidation fees and the opportunity cost of external tax funding.
+
+```bash
+python scripts/analyze_experiments.py --results outputs/phase4_lower --prepared data/processed/phase3_exploratory/lower --output outputs/phase4_analysis_lower
+python scripts/analyze_experiments.py --results outputs/phase4_upper --prepared data/processed/phase3_exploratory/upper --output outputs/phase4_analysis_upper
+```
+
+## Execution-cost sensitivity
+
+Run the fixed one-way slippage grid of 5, 10, 20 and 30 basis points. The original 10-bp lower scenario is the baseline; the other three scenarios run the same five portfolios with only slippage overridden in memory. No YAML changes, no strategy selection, no parameter tuning. This is sensitivity to modeled slippage, not proof of executable market capacity. The full strategy may change its holdings when costs alter risk-state transitions.
+
+```bash
+for bps in 5 20 30; do
+  python scripts/run_experiments.py --prepared data/processed/phase3_exploratory/lower --output "outputs/phase4_slippage_${bps}bps" --exploratory --slippage-bps "$bps" || break
+done
+```
+
+The new sensitivity CLI and combined test suite require execution on ARIA. Existing Phase 3A evidence remains unchanged. Phase 3B remains open.

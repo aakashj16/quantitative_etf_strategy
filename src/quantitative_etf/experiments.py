@@ -121,7 +121,7 @@ def _git_metadata():
     return {"commit": head, "tracked_worktree_dirty": None if status is None else bool(status)}
 
 
-def run_experiments(prepared, configs, output, *, include_ablation=False):
+def run_experiments(prepared, configs, output, *, include_ablation=False, slippage_bps=None):
     """Write a local, explicitly exploratory report and reproducibility manifest."""
     root, cfg_root, out = Path(prepared), Path(configs), Path(output)
     if out.exists():
@@ -134,6 +134,10 @@ def run_experiments(prepared, configs, output, *, include_ablation=False):
     research = load_research_config(cfg_root, exploratory=True)
     research = replace(research, strategy=replace(research.strategy,
                        allow_reduced_universe=False, require_volume=True))
+    if slippage_bps is not None:
+        if slippage_bps not in (5, 10, 20, 30):
+            raise ValueError("Use the fixed slippage sensitivity grid: 5, 10, 20, 30 bps")
+        research = replace(research, strategy=replace(research.strategy, slippage_rate=slippage_bps / 10000))
     data, report = load_prepared(root, exploratory=True)
     if report.get("primary_ready") is not False or not report.get("blockers"):
         raise ValueError("Expected explicitly provisional research data")
@@ -146,6 +150,7 @@ def run_experiments(prepared, configs, output, *, include_ablation=False):
         raise ValueError("Input files changed during experiment")
     manifest = {
         "mode": "exploratory_only", "primary_ready": False,
+        "slippage_sensitivity_bps": slippage_bps,
         "blockers": report["blockers"], "distribution_scenario": report.get("conflict_policy"),
         "input_sha256": hashes, "git": _git_metadata(),
         "environment": {"python": platform.python_version(), "numpy": np.__version__,
