@@ -243,3 +243,9 @@ configs/local.yaml
 configs/local.yml
 logs/
 *.log
+# Local Phase 3 audit and acquisition artifacts
+/phase3_*.txt
+/phase3_*.json
+/phase3_*.csv
+/phase3_exploratory/
+/phase3_reconciled_prices/
