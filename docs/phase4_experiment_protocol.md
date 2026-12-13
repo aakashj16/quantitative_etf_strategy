@@ -1,6 +1,6 @@
 # Phase 4 — Exploratory experimentation protocol
 
-Status: initial benchmark and ablation implementation validated on ARIA on 2026-12-13; descriptive analysis and execution-cost sensitivity added. Phase 3B remains open. Do not use these results to deploy capital.
+Status: exploratory experiment implementation and integrated validation complete on 2026-12-13; owner review and merge approval pending. See [Phase 4 validation record](phase4_validation.md). Phase 3B remains open. Do not use these results to deploy capital.
 
 ## Fixed design
 
@@ -30,13 +30,9 @@ python scripts/run_experiments.py --prepared data/processed/phase3_exploratory/u
 
 Omit --include-ablation to run only the five benchmarks. Output directories must not already exist. Keep all output files local. The manifest records input and output hashes, full model configurations, source revision, tracked dirty status, environment versions, actual dates and research blockers. The runner requires exact aligned session indices and reconciles every terminal ledger. It rejects incomplete valuation and verifies initial static benchmark purchases. Metrics include primary and externally funded after-tax values, CAGR, drawdown, Sharpe, Sortino, Calmar, turnover, fees, realized tax estimates, hypothetical unrealized terminal tax, excess CAGR and rolling 252-session benchmark beat rate. Drawdown is anchored to initial capital. Rolling returns are session-based, not exact calendar years.
 
-## Subsequent work
+## Review and limitations
 
-- Validate the new tests and both scenario runs on ARIA; inspect the output manifests.
-- Produce comparative performance and ablation reports without selecting new parameters.
-- Add preregistered market regime definitions (using lagged benchmark information), rolling and downside risk analysis, cost/tax decomposition and fixed execution-cost sensitivity scenarios.
-- Document limitations, especially non-independent rolling windows, overlapping market regimes, historical calendar and corporate actions, and LIQUIDBEES entitlement and reinvestment.
-- Phase 4 sign-off requires reproducible local results and review; Phase 3B remains mandatory before primary investment research.
+All planned exploratory experiment categories have been implemented and exercised. Market-regime thresholds are descriptive, not preregistered confirmatory hypotheses. See the validation record for evidence, limitations and pending owner approval. Phase 3B remains mandatory before primary investment research.
 
 ## Integrated validation and descriptive analysis
 
@@ -59,4 +55,4 @@ for bps in 5 20 30; do
 done
 ```
 
-The new sensitivity CLI and combined test suite require execution on ARIA. Existing Phase 3A evidence remains unchanged. Phase 3B remains open.
+The sensitivity CLI and combined test suite completed successfully on ARIA; see the validation record. Existing Phase 3A evidence remains unchanged. Phase 3B remains open.
