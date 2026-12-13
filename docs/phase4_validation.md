@@ -1,6 +1,6 @@
 # Phase 4 — Exploratory validation record
 
-Date: 2026-12-13. Status: implementation and exploratory validation complete; owner review and merge approval pending. No primary investment research or capital deployment approval.
+Date: 2026-12-13. Status: implementation and exploratory validation complete; owner approved Phase 4 and its merge into main on 2026-12-13. No primary investment research or capital deployment approval.
 
 ## Evidence
 
@@ -23,7 +23,7 @@ Date: 2026-12-13. Status: implementation and exploratory validation complete; ow
 | 4.5 Transaction and taxation analysis | Validated under provisional assumptions |
 | 4.6 Distribution-conflict and fixed slippage sensitivity | Validated under tested scenarios |
 | 4.7 Reproducible experiment reporting | Validated |
-| Owner approval and merge | Pending |
+| Owner approval and merge | Approved on 2026-12-13 |
 
 All numerical market data and empirical portfolio outputs remain local. The tracked raw, processed and output directories contain only placeholders.
 
@@ -35,4 +35,4 @@ Phase 3B remains open: independently certify historical trading and clearing cal
 
 ## Next phase
 
-After explicit owner approval and merge, Phase 5 addresses dependency compatibility, reproducible environments, synthetic-data CI, automated tests, linting, CLI failure handling and protection against committing restricted data. Do not use live market downloads in routine CI or change strategy parameters to improve historical performance.
+Phase 5 addresses dependency compatibility, reproducible environments, synthetic-data CI, automated tests, linting, CLI failure handling and protection against committing restricted data. Do not use live market downloads in routine CI or change strategy parameters to improve historical performance.

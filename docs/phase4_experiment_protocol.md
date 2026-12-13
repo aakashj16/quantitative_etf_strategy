@@ -1,6 +1,6 @@
 # Phase 4 — Exploratory experimentation protocol
 
-Status: exploratory experiment implementation and integrated validation complete on 2026-12-13; owner review and merge approval pending. See [Phase 4 validation record](phase4_validation.md). Phase 3B remains open. Do not use these results to deploy capital.
+Status: exploratory experiment implementation and integrated validation complete on 2026-12-13; owner approved Phase 4 and its merge into main. See [Phase 4 validation record](phase4_validation.md). Phase 3B remains open. Do not use these results to deploy capital.
 
 ## Fixed design
 
@@ -32,7 +32,7 @@ Omit --include-ablation to run only the five benchmarks. Output directories must
 
 ## Review and limitations
 
-All planned exploratory experiment categories have been implemented and exercised. Market-regime thresholds are descriptive, not preregistered confirmatory hypotheses. See the validation record for evidence, limitations and pending owner approval. Phase 3B remains mandatory before primary investment research.
+All planned exploratory experiment categories have been implemented and exercised. Market-regime thresholds are descriptive, not preregistered confirmatory hypotheses. See the validation record for evidence, limitations and owner approval. Phase 3B remains mandatory before primary investment research.
 
 ## Integrated validation and descriptive analysis
 
