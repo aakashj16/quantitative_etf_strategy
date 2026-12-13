@@ -19,6 +19,7 @@ class PendingOrder:
     deferred_buy_symbols: Set[str] = field(default_factory=set)
     cancelled_buy_symbols: Set[str] = field(default_factory=set)  # Blocks further buying on failed revalidation
     deferred_sessions: int = 0
+    unverified_buy_symbols: Set[str] = field(default_factory=set)
 
 def _stricter_cap(cap_a: Optional[float], cap_b: Optional[float]) -> Optional[float]:
     if cap_a is None:

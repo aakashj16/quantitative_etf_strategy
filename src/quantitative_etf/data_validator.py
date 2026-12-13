@@ -88,6 +88,7 @@ def validate_market_data(
     require_volume: bool = False,
     max_missing_pct: float = 0.05,
     max_end_date_gap_days: int = 7,
+    require_complete_calendar: bool = False,
 ) -> Tuple[
     DataQualityReport,
     Dict[str, object],
@@ -221,6 +222,12 @@ def validate_market_data(
     else:
         warnings.append("Authoritative NSE exchange calendar not supplied; holiday/non-session dates not certified.")
 
+    # An observed session in the following month establishes the preceding month-end.
+    calendar_extends = full_cal is not None and len(full_cal) > 0 and full_cal[-1] > calendar_end_ts + pd.offsets.MonthEnd(0)
+    if not calendar_extends:
+        if require_complete_calendar:
+            raise DataValidationError("Supply an authoritative NSE calendar extending into the month after test_end.")
+        warnings.append("Calendar does not extend into the month after test_end; final month-end is exploratory.")
     month_end_dates = _determine_true_month_ends(common_dates, full_cal)
 
     day_gaps = test_dates.to_series().diff().dt.days.dropna()
@@ -360,6 +367,19 @@ def validate_market_data(
     liquid_entitlement_basis = "NOT_APPLICABLE"
 
     if needs_liquid_return:
+        # Reject gaps rather than attributing cumulative returns to changing holdings.
+        cash_raw_complete = close_df[CASH_ETF]
+        if not (np.isfinite(cash_raw_complete) & (cash_raw_complete > 0)).all():
+            raise DataValidationError("LIQUIDBEES raw close must be complete through warm-up and test.")
+        for key in ("liquid_total_return", "liquid_distributions"):
+            if key in sliced:
+                series = sliced[key]
+                if series.index.has_duplicates or not series.index.is_monotonic_increasing:
+                    raise DataValidationError(f"{key} requires sorted unique dates.")
+                if not series.index.difference(common_dates).empty:
+                    raise DataValidationError(f"{key} contains non-session observations.")
+                if np.isinf(series).any() or (key == "liquid_total_return" and series.isna().any()):
+                    raise DataValidationError(f"{key} contains missing or non-finite supplied observations.")
         if "liquid_distributions" in sliced:
             ldist_clean = sliced["liquid_distributions"].reindex(common_dates).replace([np.inf, -np.inf], np.nan)
             if (ldist_clean.dropna() < 0).any():
@@ -381,10 +401,10 @@ def validate_market_data(
                 liquid_yield_source = "OBSERVED_LIQUID_DISTRIBUTIONS_EVENT_LOG"
             else:
                 # Non-certified daily distribution series MUST have zero missing values in test period!
-                missing_dist_test = int(ldist_clean.loc[test_dates].isna().sum())
+                missing_dist_test = int(ldist_clean.isna().sum())
                 if missing_dist_test > 0:
                     raise DataValidationError(
-                        f"Daily 'liquid_distributions' has {missing_dist_test} missing observations in test period "
+                        f"Daily 'liquid_distributions' has {missing_dist_test} missing observations in warm-up/test period "
                         "without certified sparse metadata. Missing daily observations are never silently treated as zero."
                     )
                 if static_weights is None and int(ldist_clean.loc[warmup_dates].notna().sum()) < 127:
@@ -407,11 +427,11 @@ def validate_market_data(
             if (ltr_clean.dropna() <= 0).any():
                 raise DataValidationError("'liquid_total_return' contains non-positive values.")
 
-            missing_ltr_test = int(ltr_clean.loc[test_dates].isna().sum())
-            if strict_liquid_return_continuity and missing_ltr_test > 0:
+            missing_ltr_test = int(ltr_clean.isna().sum())
+            if missing_ltr_test > 0:
                 raise DataValidationError(
-                    f"'liquid_total_return' has {missing_ltr_test} missing test-period observation(s). "
-                    "Supply a complete series or set strict_liquid_return_continuity=False for explicit gap bridging."
+                    f"'liquid_total_return' has {missing_ltr_test} missing warm-up/test observation(s). "
+                    "Supply a complete series covering warm-up and test; gap bridging is disabled."
                 )
             test_ltr_valid = len(test_dates) - missing_ltr_test
             if test_ltr_valid == 0 or (missing_ltr_test / len(test_dates)) > max_missing_pct:
@@ -420,11 +440,7 @@ def validate_market_data(
                 raise DataValidationError("'liquid_total_return' lacks sufficient warm-up coverage (need >= 127).")
 
             liquid_tr_series = ltr_clean
-            if missing_ltr_test > 0:
-                liquid_yield_source = "OBSERVED_LIQUID_TOTAL_RETURN_GAP_RECONCILED"
-                warnings.append(f"Bridged {missing_ltr_test} missing LIQUIDBEES total-return bar(s) via cumulative TR ratio.")
-            else:
-                liquid_yield_source = "OBSERVED_LIQUID_TOTAL_RETURN_SERIES"
+            liquid_yield_source = "OBSERVED_LIQUID_TOTAL_RETURN_SERIES"
             liquid_entitlement_basis = "PRE_OPEN_HELD_UNITS_TR_APPROXIMATION"
 
         else:
@@ -440,17 +456,13 @@ def validate_market_data(
 
             if has_tr_growth:
                 ltr_adj = adj_close_df[CASH_ETF].replace([np.inf, -np.inf], np.nan)
-                missing_adj_test = int(ltr_adj.loc[test_dates].isna().sum())
-                if strict_liquid_return_continuity and missing_adj_test > 0:
+                missing_adj_test = int(ltr_adj.isna().sum())
+                if missing_adj_test > 0 or (ltr_adj <= 0).any():
                     raise DataValidationError(
-                        f"LIQUIDBEES Adj Close total-return series has {missing_adj_test} missing test observation(s)."
+                        f"LIQUIDBEES Adj Close total-return series has missing/non-positive observations in warm-up/test."
                     )
                 liquid_tr_series = ltr_adj
-                liquid_yield_source = (
-                    "OBSERVED_ADJ_CLOSE_TOTAL_RETURN_GAP_RECONCILED"
-                    if missing_adj_test > 0
-                    else "OBSERVED_ADJ_CLOSE_TOTAL_RETURN"
-                )
+                liquid_yield_source = "OBSERVED_ADJ_CLOSE_TOTAL_RETURN"
                 liquid_entitlement_basis = "PRE_OPEN_HELD_UNITS_TR_APPROXIMATION"
             elif allow_constant_liquid_yield_fallback:
                 liquid_tr_series = None

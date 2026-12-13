@@ -77,6 +77,7 @@ def run_backtest(
         strict_ohlc_and_spikes=config.strict_ohlc_and_spikes,
         strict_liquid_return_continuity=config.strict_liquid_return_continuity,
         require_volume=config.require_volume,
+        require_complete_calendar=config.require_complete_calendar,
     )
 
     open_df: pd.DataFrame = sliced["open"]

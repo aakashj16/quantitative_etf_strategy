@@ -155,6 +155,19 @@ class ExecutionMixin:
         order, effective_max_eq = self._reconcile_order_with_risk_state(order, offensive_symbols)
 
         current_equity, val_complete, _ = self.evaluate_portfolio(open_prices)
+        # Live cap reductions are mandatory even on older buy-only orders.
+        current_weight = self._aggregate_equity_weight(open_prices, offensive_symbols)
+        if effective_max_eq is not None and np.isfinite(current_weight) and current_weight > effective_max_eq + 1e-9:
+            order.is_mandatory = True
+            order.buys_only = False
+            order.priority = max(order.priority, PRIORITY_MANDATORY_RISK)
+            order.pending_trim_symbols.update(s for s in offensive_symbols if self.state.positions.get(s, 0) > 0)
+            target_sum = sum(order.target_weights.get(s, 0.0) for s in offensive_symbols)
+            if target_sum > effective_max_eq:
+                for s in offensive_symbols:
+                    if s in order.target_weights:
+                        order.target_weights[s] *= effective_max_eq / target_sum
+                order.target_weights[CASH_ETF] = order.target_weights.get(CASH_ETF, 0.0) + target_sum - effective_max_eq
         same_day_ratio, lag_sessions = self._settlement_rules_for_date(trade_date)
         dp_set = dp_charged_today if dp_charged_today is not None else set()
 
@@ -347,7 +360,7 @@ class ExecutionMixin:
         for sym, weight in order.target_weights.items():
             if weight <= 0.0 or sym in order.forced_exit_symbols or sym in order.cancelled_buy_symbols:
                 continue
-            if not self._is_bar_tradeable(sym, open_prices, volumes):
+            if sym in order.unverified_buy_symbols or not self._is_bar_tradeable(sym, open_prices, volumes):
                 deferred_buys.add(sym)
                 continue
 

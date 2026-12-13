@@ -81,12 +81,11 @@ class PortfolioMixin:
     ) -> None:
         """
         Credits non-price return strictly to pre-open entitled units.
-        BUG-V5-04 fix: Bridges any explicitly permitted TR gap via last_accrued_liquid_tr
-        and last_accrued_cash_close so zero investment income is dropped.
+        No gap bridging: return and raw price must refer to the same adjacent sessions.
         """
         adj_amount = 0.0
-        base_tr = prev_liquid_tr if is_valid_price(prev_liquid_tr) else self.state.last_accrued_liquid_tr
-        base_close = prev_cash_close if is_valid_price(prev_cash_close) else self.state.last_accrued_cash_close
+        base_tr = prev_liquid_tr
+        base_close = prev_cash_close
 
         if entitled_qty > 0:
             if observed_dist_per_unit is not None and np.isfinite(observed_dist_per_unit):

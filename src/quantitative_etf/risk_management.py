@@ -74,6 +74,7 @@ class RiskManagementMixin:
                 deferred_buy_symbols=set(order.deferred_buy_symbols) - cancelled_buys,
                 cancelled_buy_symbols=cancelled_buys,
                 deferred_sessions=order.deferred_sessions,
+                unverified_buy_symbols=set(order.unverified_buy_symbols),
             )
             return reconciled, effective_cap
 
@@ -106,6 +107,7 @@ class RiskManagementMixin:
         if order.status == "PENDING" or self.cfg.static_weights is not None:
             return order
 
+        order.unverified_buy_symbols.clear()
         order.deferred_sessions += 1
         if order.deferred_sessions > self.cfg.max_deferred_order_sessions:
             if not order.is_mandatory:
@@ -138,6 +140,9 @@ class RiskManagementMixin:
         current_ym = (trade_date.year, trade_date.month)
         halted = self.state.mode in {"SURVIVAL_HALT_PENDING", "SURVIVAL_HALT", "TEMP_HALT_PENDING", "TEMP_HALT"}
         cash_hurdle_6m = self._compute_cash_hurdle_6m(prev_liquid_tr) if self.cfg.use_cash_filter else None
+        hurdle_fresh = (prev_liquid_tr is not None and len(prev_liquid_tr) > 0
+                        and prev_liquid_tr.index[-1] == prev_close.index[-1]
+                        and is_valid_price(prev_liquid_tr.iloc[-1]))
         prev_close_dict = prev_close.iloc[-1].to_dict()
         prev_eq, prev_eq_ok, _ = self.evaluate_portfolio(prev_close_dict)
 
@@ -152,19 +157,31 @@ class RiskManagementMixin:
                 continue
 
             invalid_reason = None
+            if not is_valid_price(prev_close_dict.get(sym)) or sym not in prev_adj_close or not is_valid_price(prev_adj_close[sym].iloc[-1]):
+                order.unverified_buy_symbols.add(sym)
+                continue
             if halted:
                 invalid_reason = "HALT_MODE"
             elif self.state.cooldown_month.get(sym) == current_ym:
                 invalid_reason = "COOLDOWN"
             elif sym in available_offensive:
-                stats = self._compute_metrics(prev_adj_close, prev_high, prev_low, prev_close, sym, False, ca_map)
+                stats = self._compute_metrics(prev_adj_close, prev_high, prev_low, prev_close, sym, True, ca_map)
+                if stats is None:
+                    order.unverified_buy_symbols.add(sym)
+                    continue
                 if stats is not None:
                     if self.cfg.use_200dma and stats["adj_close"] <= stats["sma_200"]:
                         invalid_reason = "BELOW_200DMA"
-                    elif self.cfg.use_cash_filter and (cash_hurdle_6m is None or stats["ret_long"] <= cash_hurdle_6m):
+                    elif self.cfg.use_cash_filter and (cash_hurdle_6m is None or (not hurdle_fresh and not self.cfg.allow_constant_liquid_yield_fallback)):
+                        order.unverified_buy_symbols.add(sym)
+                        continue
+                    elif self.cfg.use_cash_filter and stats["ret_long"] <= cash_hurdle_6m:
                         invalid_reason = "BELOW_CASH_HURDLE"
             elif sym == GOLD_ETF and self.cfg.use_gold_shield:
-                stats = self._compute_metrics(prev_adj_close, prev_high, prev_low, prev_close, sym, False, ca_map)
+                stats = self._compute_metrics(prev_adj_close, prev_high, prev_low, prev_close, sym, True, ca_map)
+                if stats is None:
+                    order.unverified_buy_symbols.add(sym)
+                    continue
                 if stats is not None and stats["adj_close"] <= stats["sma_200"]:
                     invalid_reason = "BELOW_200DMA"
 

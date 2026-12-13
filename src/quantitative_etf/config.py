@@ -48,6 +48,7 @@ class StrategyConfig:
     strict_ohlc_and_spikes: bool = True
     strict_liquid_return_continuity: bool = True
     require_volume: bool = False
+    require_complete_calendar: bool = False
     pre_t1_settlement_lag_days: int = 2
     invest_at_test_start: bool = True
     static_weights: Optional[Dict[str, float]] = None

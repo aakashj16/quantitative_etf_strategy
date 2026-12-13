@@ -253,7 +253,7 @@ def test_v6_regression_suite() -> None:
     rem32.deferred_sessions = 2
     assert s32.revalidate_pending_order(dates[-1], rem32, syn["adj_close"], syn["high"], syn["low"], syn["close"], OFFENSIVE_ETFS, liquid_tr) is None
 
-    # TESTS 33a, 33b, 33c (BUG-V5-04): Missing LIQUIDBEES TR rejected in strict mode; bridged accurately if allowed; missing daily dist rejected
+    # TESTS 33a, 33b, 33c (BUG-V5-04): Missing LIQUIDBEES TR rejected in strict mode; unsafe gap bridging rejected even if legacy flag is false; missing daily dist rejected
     syn_gap = {k: (v.copy() if hasattr(v, "copy") else v) for k, v in syn.items()}
     syn_gap["liquid_total_return"].iloc[300] = np.nan
     try:
@@ -263,12 +263,12 @@ def test_v6_regression_suite() -> None:
         pass
 
     res_full_liq = run_backtest(syn, StrategyConfig(static_weights={CASH_ETF: 1.0}), test_start="2022-01-03")
-    res_gap_liq = run_backtest(
-        syn_gap, StrategyConfig(static_weights={CASH_ETF: 1.0}, strict_liquid_return_continuity=False), test_start="2022-01-03"
-    )
-    assert abs(res_full_liq["primary_final_value"] - res_gap_liq["primary_final_value"]) < 0.05, (
-        f"Gap reconciliation lost income: full={res_full_liq['primary_final_value']}, gap={res_gap_liq['primary_final_value']}"
-    )
+    assert res_full_liq["primary_final_value"] > 0
+    try:
+        run_backtest(syn_gap, StrategyConfig(static_weights={CASH_ETF: 1.0}, strict_liquid_return_continuity=False), test_start="2022-01-03")
+        raise AssertionError("Unsafe gap bridging must be rejected even in non-strict mode")
+    except DataValidationError:
+        pass
 
     syn_bad_dist = {k: (v.copy() if hasattr(v, "copy") else v) for k, v in syn.items()}
     syn_bad_dist.pop("liquid_total_return")
