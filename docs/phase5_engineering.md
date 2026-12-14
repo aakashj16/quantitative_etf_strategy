@@ -168,3 +168,23 @@ Subsequent priority: risk-state transitions, tax decision paths, and
 data validation failures. Do not enforce an arbitrary coverage minimum
 or weaken safety logic to increase coverage. Primary research remains
 blocked pending Phase 3B.
+
+## Financial safety branch tests — candidate, 2026-12-14
+
+GitHub Actions run 49279867153 passed on the synthetic data preparation test commit,
+and ARIA subsequently reported **56 tests passed** with no deprecation warnings.
+Branch-inclusive coverage increased from 72% to **76%**, with
+`data_pipeline.py` moving from 0% to **92%**. No broad coverage target is set.
+
+The next candidate tests validate safety invariants on synthetic positions and tax
+lots: a stale buy cannot bypass SURVIVAL_HALT, CAUTION cancels purchases exceeding
+the equity cap, mandatory exits survive deferred-order expiry while discretionary
+buys do not, non-mandatory expired orders are logged, 12-month equity anniversary
+classification, gold/liquid policy date boundaries, short-term loss carry-forward
+and dividend taxation not reduced by capital losses. These are frozen tax-engine
+regression tests, **not** independent validation that statutory tax treatment is
+current, complete or personalised.
+
+Test count expectation: **67** (56 existing + 11 new test cases via parametrization).
+CI/ARIA verification is still required. Do not change investor parameters or core
+risk/tax functions based merely on these tests. Phase 3B remains open.
