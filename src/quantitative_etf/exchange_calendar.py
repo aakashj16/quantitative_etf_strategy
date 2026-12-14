@@ -1,4 +1,5 @@
 """Explicit calendar inputs; an observed price union is not an exchange calendar."""
+from datetime import timedelta
 import pandas as pd
 
 
@@ -9,6 +10,6 @@ def read_calendar(path, start, end):
     dates = pd.DatetimeIndex(pd.to_datetime(df.Date, errors='raise')).normalize()
     if dates.hasnans or dates.has_duplicates or not dates.is_monotonic_increasing:
         raise ValueError('Calendar must contain unique sorted session dates')
-    if dates.empty or dates[0] > pd.Timestamp(start) + pd.Timedelta(days=7) or dates[-1] <= pd.Timestamp(end) + pd.offsets.MonthEnd(0):
+    if dates.empty or dates[0] > pd.Timestamp(start) + timedelta(days=7) or dates[-1] <= pd.Timestamp(end) + pd.offsets.MonthEnd(0):
         raise ValueError('Calendar must cover warm-up and extend into the month after test end')
     return dates
