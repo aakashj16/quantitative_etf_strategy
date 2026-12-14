@@ -5,13 +5,13 @@ Started 2026-12-14 from approved Phase 4 commit 543ef7c434809486bc5b954ebfdaa457
 ## Acceptance gates
 
 - 5.1: **Validated on ARIA.** 34 tests passed with `-W error::DeprecationWarning` on Python 3.13.5, 61.42 seconds, zero warnings.
-- 5.2: ARIA-reported direct versions recorded in `constraints/aria-py313-direct.txt`; CI validation pending. Not a transitive, hash-locked environment.
-- 5.3: GitHub Actions synthetic-only CI implemented; hosted execution pending.
+- 5.2: **Reference environment validated in GitHub CI**: exact ARIA-tested direct versions on Python 3.13.5/Ubuntu 24.04. A hash-locked transitive environment is still pending.
+- 5.3: **Validated**: GitHub Actions run 49226264426 succeeded, including all dependency, safety, compilation and strict pytest steps.
 - 5.4: Python compilation check implemented; broader lint/format controls pending.
 - 5.5: Six calendar edge-case tests validated; repository-safety unit tests added.
 - 5.6: CLI failure handling and exit codes pending.
-- 5.7: Tracked-file data protection implemented; local and CI validation pending.
-- 5.8: Compare all 47 Phase 4 simulations against unchanged inputs and economic configurations before approval.
+- 5.7: **Initial protection validated** on ARIA and GitHub Actions; deeper secret detection and policy review pending.
+- 5.8: Local byte-for-byte regression comparator implemented with synthetic tests; rerun and validate all 47 Phase 4 simulations against unchanged inputs and economic configurations before approval.
 
 ## Initial validation
 
@@ -34,7 +34,7 @@ python -m compileall -q src scripts tests
 python -m pytest -q -W error::DeprecationWarning
 ```
 
-The GitHub Actions workflow runs on pushes to main and development branches, pull requests and explicit dispatch; it installs the reference direct versions, checks `pip check`, audits all tracked paths and runs synthetic/parser tests. It does **not** download market data, run exploratory performance jobs or publish user datasets. Wait for the GitHub-hosted job result before marking stages 5.2, 5.3 or 5.7 complete.
+The GitHub Actions workflow runs on pushes to main and development branches, pull requests and explicit dispatch; it installs the reference direct versions, checks `pip check`, audits all tracked paths and runs synthetic/parser tests. It does **not** download market data, run exploratory performance jobs or publish user datasets. The GitHub-hosted run 49226264426 passed all CI job steps on 2026-12-14. Direct dependency constraints do not yet constitute a full transitive hash-locked dependency environment.
 
 No code/data from the local environment is committed. Never add local paths or credentials to a dependency snapshot. The path guard is intentionally conservative: it rejects tracked .csv and .ipynb files, even synthetic ones, until an explicit reviewed exception is added. It cannot detect secrets in allowed textual source files, nor historical Git blobs; additional secret scanning and review are still necessary.
 
@@ -54,3 +54,23 @@ first-party checkout/setup-python actions to maintained Node 24 releases
 (v6/v7). Hosted validation is pending the new workflow run. This change
 does not modify investment logic or loosen test assertions.
 
+
+## Phase 4 to Phase 5 behavioural regression
+
+The byte-for-byte comparator `scripts/compare_experiment_runs.py` compares each original Phase 4 manifest with a fresh Phase 5 experiment directory. It checks that input SHA256 fingerprints, all frozen economic configurations, dates, scenario and slippage settings match, and that all reported CSV output bytes match exactly. This covers portfolio metrics, daily equity curves, after-tax curves, drawdowns, rolling returns and trade logs. It explicitly permits a changed Git commit, because the revision is expected to differ for an engineering-only refactor. This criterion is deliberately stricter than approximate terminal-value equality.
+
+From the repository root on ARIA, with the original Phase 4 output directories and Phase 3 provisional data retained:
+
+```bash
+for scenario in lower upper; do
+  python scripts/run_experiments.py --prepared "data/processed/phase3_exploratory/$scenario" --output "outputs/phase5_regression_$scenario" --exploratory --include-ablation || break
+  python scripts/compare_experiment_runs.py --baseline "outputs/phase4_$scenario" --candidate "outputs/phase5_regression_$scenario" || break
+done
+
+for bps in 5 20 30; do
+  python scripts/run_experiments.py --prepared data/processed/phase3_exploratory/lower --output "outputs/phase5_slippage_${bps}bps" --exploratory --slippage-bps "$bps" || break
+  python scripts/compare_experiment_runs.py --baseline "outputs/phase4_slippage_${bps}bps" --candidate "outputs/phase5_slippage_${bps}bps" || break
+done
+```
+
+This yields five checked experiment groups covering the 47 original portfolio simulations. All local outputs remain ignored by Git. Do not use `--output` paths that already exist; this runner explicitly refuses overwrites. Any mismatch must be investigated; never relax the comparator merely to obtain a pass. Phase 3B remains open.
