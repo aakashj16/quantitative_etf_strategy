@@ -39,3 +39,18 @@ The GitHub Actions workflow runs on pushes to main and development branches, pul
 No code/data from the local environment is committed. Never add local paths or credentials to a dependency snapshot. The path guard is intentionally conservative: it rejects tracked .csv and .ipynb files, even synthetic ones, until an explicit reviewed exception is added. It cannot detect secrets in allowed textual source files, nor historical Git blobs; additional secret scanning and review are still necessary.
 
 Final regression must compare daily equity, metrics, after-tax curves and trades, not just terminal wealth. Frozen strategy parameters remain unchanged. Phase 3B remains open and primary investment research remains blocked.
+
+## GitHub-hosted CI issue (2026-12-14)
+
+The initial GitHub Actions push run (ID 49225085038) failed during
+`actions/setup-python` **before dependency installation or test execution**.
+The job used Ubuntu 26.04.1 from the rolling `ubuntu-latest` label, and
+`3.13.5` was unavailable for that image's x64 Python runtime. ARIA passed
+37 tests, repository safety, compilation and `pip check` independently.
+
+The workflow now explicitly uses `ubuntu-24.04`, retains exact Python
+3.13.5 and the recorded direct dependency constraints, and upgrades GitHub
+first-party checkout/setup-python actions to maintained Node 24 releases
+(v6/v7). Hosted validation is pending the new workflow run. This change
+does not modify investment logic or loosen test assertions.
+
