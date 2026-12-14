@@ -89,3 +89,39 @@ def test_missing_or_extra_artifacts_fail_closed(tmp_path):
     (b / "manifest.json").write_text(json.dumps(manifest))
     with pytest.raises(ValueError, match="unexpected or missing CSV"):
         checker.compare_runs(a, b)
+
+
+def test_older_phase4_missing_slippage_metadata_matches_explicit_null(tmp_path):
+    """Old baseline lacks the optional field; fixed model configs still match."""
+    a, b = tmp_path / "old_baseline", tmp_path / "new_candidate"
+    baseline = make_run(a)
+    make_run(b)
+    baseline.pop("slippage_sensitivity_bps")
+    (a / "manifest.json").write_text(json.dumps(baseline), encoding="utf-8")
+    assert checker.compare_runs(a, b) == (1, 6)
+
+
+def test_non_default_slippage_metadata_must_match(tmp_path):
+    a, b = tmp_path / "baseline", tmp_path / "candidate"
+    original = make_run(a)
+    candidate = make_run(b)
+    original.pop("slippage_sensitivity_bps")
+    (a / "manifest.json").write_text(json.dumps(original), encoding="utf-8")
+    candidate["slippage_sensitivity_bps"] = 5
+    (b / "manifest.json").write_text(json.dumps(candidate), encoding="utf-8")
+    with pytest.raises(ValueError, match="slippage_sensitivity_bps"):
+        checker.compare_runs(a, b)
+    original["slippage_sensitivity_bps"] = 20
+    (a / "manifest.json").write_text(json.dumps(original), encoding="utf-8")
+    with pytest.raises(ValueError, match="slippage_sensitivity_bps"):
+        checker.compare_runs(a, b)
+
+
+def test_required_contract_field_cannot_be_missing(tmp_path):
+    a, b = tmp_path / "baseline", tmp_path / "candidate"
+    original = make_run(a)
+    make_run(b)
+    original.pop("sessions")
+    (a / "manifest.json").write_text(json.dumps(original), encoding="utf-8")
+    with pytest.raises(ValueError, match="sessions"):
+        checker.compare_runs(a, b)

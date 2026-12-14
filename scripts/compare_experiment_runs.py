@@ -13,7 +13,7 @@ import sys
 
 CORE_CSV = {"metrics.csv", "equity.csv", "after_tax.csv", "drawdown.csv", "rolling_252.csv"}
 CONTRACT_KEYS = (
-    "mode", "primary_ready", "distribution_scenario", "slippage_sensitivity_bps",
+    "mode", "primary_ready", "distribution_scenario",
     "warmup_start", "test_start", "test_end", "actual_first_session",
     "actual_last_session", "sessions", "model_configs", "ablation_aliases",
 )
@@ -61,6 +61,12 @@ def compare_runs(baseline, candidate):
     for key in CONTRACT_KEYS:
         if key not in expected or key not in actual or expected[key] != actual[key]:
             raise ValueError(f"Experiment contract changed: {key}")
+    # The initial Phase 4 runs predate this optional manifest field. An absent
+    # value means the same thing as explicit JSON null: no diagnostic override.
+    # The *actual* slippage_rate is already checked in model_configs above.
+    # Any non-null override must still match exactly across both runs.
+    if expected.get("slippage_sensitivity_bps") != actual.get("slippage_sensitivity_bps"):
+        raise ValueError("Experiment contract changed: slippage_sensitivity_bps")
     if expected["output_sha256"] != actual["output_sha256"]:
         differences = sorted(
             name for name in expected["output_sha256"]

@@ -74,3 +74,32 @@ done
 ```
 
 This yields five checked experiment groups covering the 47 original portfolio simulations. All local outputs remain ignored by Git. Do not use `--output` paths that already exist; this runner explicitly refuses overwrites. Any mismatch must be investigated; never relax the comparator merely to obtain a pass. Phase 3B remains open.
+
+
+## Regression manifest compatibility, 2026-12-14
+
+ARIA ran 41 strict tests successfully in 246.10 seconds. The first
+lower-scenario rerun of 16 models completed, but its comparison stopped at
+`Experiment contract changed: slippage_sensitivity_bps`: the earliest Phase
+4 baseline predates the optional metadata field and omits it, while the new
+runner records JSON `null`. The historical absence and explicit null both
+mean no diagnostic override. The real slippage rate remains protected by the
+byte-for-byte `model_configs` comparison. The comparator was amended to
+normalize **only this missing optional field** and to reject any non-null
+slippage mismatch; required contract fields and output hashes still fail closed.
+
+All three slippage sensitivity comparisons passed exactly (five models and
+ten CSVs per scenario): 5, 20 and 30 bps. That confirms 15/47 simulations.
+The lower run is already present at `outputs/phase5_regression_lower`.
+Do **not** rerun the same output path; recheck it using:
+
+```bash
+python scripts/compare_experiment_runs.py --baseline outputs/phase4_lower --candidate outputs/phase5_regression_lower
+python scripts/run_experiments.py --prepared data/processed/phase3_exploratory/upper --output outputs/phase5_regression_upper --exploratory --include-ablation
+python scripts/compare_experiment_runs.py --baseline outputs/phase4_upper --candidate outputs/phase5_regression_upper
+```
+
+The above should only be marked completed after ARIA results are supplied.
+The strict full suite is expected to have 44 tests after the three new
+metadata compatibility checks. Do not change or overwrite baseline Phase 4
+outputs.
