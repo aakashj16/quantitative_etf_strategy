@@ -7,11 +7,11 @@ Started 2026-12-14 from approved Phase 4 commit 543ef7c434809486bc5b954ebfdaa457
 - 5.1: **Validated on ARIA.** 34 tests passed with `-W error::DeprecationWarning` on Python 3.13.5, 61.42 seconds, zero warnings.
 - 5.2: **Reference environment validated in GitHub CI**: exact ARIA-tested direct versions on Python 3.13.5/Ubuntu 24.04. A hash-locked transitive environment is still pending.
 - 5.3: **Validated**: GitHub Actions run 49226264426 succeeded, including all dependency, safety, compilation and strict pytest steps.
-- 5.4: Python compilation check implemented; broader lint/format controls pending.
-- 5.5: Six calendar edge-case tests validated; repository-safety unit tests added.
-- 5.6: CLI failure handling and exit codes pending.
+- 5.4: Ruff severe-error lint introduced in CI; full formatting and style standardisation remain pending.
+- 5.5: Calendar, repository-safety, manifest compatibility and CLI failure-path tests added; coverage quantification remains pending.
+- 5.6: Explicit nonzero status and concise expected-error diagnostics added for experiment and analysis CLIs; hosted/local validation pending.
 - 5.7: **Initial protection validated** on ARIA and GitHub Actions; deeper secret detection and policy review pending.
-- 5.8: Local byte-for-byte regression comparator implemented with synthetic tests; rerun and validate all 47 Phase 4 simulations against unchanged inputs and economic configurations before approval.
+- 5.8: **Validated on ARIA**: all 47 Phase 4 models and 72 CSV outputs matched byte-for-byte across five original-vs-current experiment groups.
 
 ## Initial validation
 
@@ -99,7 +99,25 @@ python scripts/run_experiments.py --prepared data/processed/phase3_exploratory/u
 python scripts/compare_experiment_runs.py --baseline outputs/phase4_upper --candidate outputs/phase5_regression_upper
 ```
 
-The above should only be marked completed after ARIA results are supplied.
+ARIA reported both lower and upper 16-model groups passing with 21 byte-identical CSV files each, plus all three five-model slippage groups with ten byte-identical CSV files each. No further Phase 4 reruns are required for this acceptance criterion.
 The strict full suite is expected to have 44 tests after the three new
 metadata compatibility checks. Do not change or overwrite baseline Phase 4
 outputs.
+
+## Full Phase 5 behavioural regression acceptance (2026-12-14)
+
+User-provided ARIA terminal output from commit `14844bf3614fc1256958ee34f1922c79ee4638fe`:
+- `python -m pytest -q -W error::DeprecationWarning`: **44 passed in 62.87 seconds**, no warnings.
+- `lower`: 16 models, 21 CSV files byte-identical.
+- `upper`: 16 models, 21 CSV files byte-identical.
+- 5-bp, 20-bp, 30-bp slippage runs: each five models, ten CSV files byte-identical.
+- **47/47 historical simulations and 72/72 output CSVs** identical. This includes full daily equity/after-tax curves and order logs, not only terminal results.
+- GitHub Actions run `49231141538` for the tested commit: **success**.
+
+These checks demonstrate stability against the **frozen exploratory Phase 4 dataset**, not correctness of the financial-data source or future investment performance.
+
+## New engineering checks (validation pending)
+
+The next commit adds Ruff, pinned to 0.17.7, as a development-only dependency. CI first checks severe syntax/undefined-name rules across all Python sources, then selected import/style and severe-error rules on the maintained engineering entry points. These are incremental linting gates, not a claim that the entire legacy codebase is fully formatted. On ARIA, install the new development dependency with `python -m pip install -e '.[dev,data]' -c constraints/aria-py313-direct.txt`; this does not require changing NumPy, Pandas or other pinned direct dependencies. Strict tests should then report **48 passes**.
+
+For expected invalid input, the `run_experiments.py` and `analyze_experiments.py` CLIs now print a concise failure to stderr and exit 2 rather than displaying a traceback. Unexpected programming exceptions still surface rather than being disguised. The successful CLI output, economic logic and experiment CSV format remain unchanged. Four subprocess tests cover these failure modes. Phase 3B remains open.

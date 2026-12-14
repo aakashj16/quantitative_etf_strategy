@@ -9,3 +9,6 @@ pytest==9.2.0
 yfinance==1.8.0
 lxml==6.2.1
 openpyxl==3.1.5
+
+# Engineering lint dependency added in Phase 5; not part of ARIA's original baseline.
+ruff==0.17.7

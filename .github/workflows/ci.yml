@@ -38,5 +38,9 @@ jobs:
         run: python scripts/check_repository_safety.py
       - name: Compile Python sources
         run: python -m compileall -q src scripts tests
+      - name: Check severe Python lint errors
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 src scripts tests
+          python -m ruff check --select E4,E9,F63,F7,F82 scripts/run_experiments.py scripts/analyze_experiments.py scripts/check_repository_safety.py scripts/compare_experiment_runs.py tests/test_cli_reliability.py
       - name: Run synthetic and parser regression suite
         run: python -m pytest -q -W error::DeprecationWarning
