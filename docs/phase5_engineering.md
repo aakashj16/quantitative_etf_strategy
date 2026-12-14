@@ -1,5 +1,7 @@
 # Phase 5 — Engineering validation
 
+**Current decision record (2026-12-14):** The final ARIA checks and GitHub Actions completed successfully. [Engineering acceptance review](phase5_acceptance.md) documents exact evidence, remaining limitations and the explicit owner approval gate. The sections below preserve the chronological implementation log.
+
 Started 2026-12-14 from approved Phase 4 commit 543ef7c434809486bc5b954ebfdaa457ec50cc60.
 
 ## Acceptance gates
