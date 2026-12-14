@@ -7,10 +7,10 @@ Started 2026-12-14 from approved Phase 4 commit 543ef7c434809486bc5b954ebfdaa457
 - 5.1: **Validated on ARIA.** 34 tests passed with `-W error::DeprecationWarning` on Python 3.13.5, 61.42 seconds, zero warnings.
 - 5.2: **Reference environment validated in GitHub CI**: exact ARIA-tested direct versions on Python 3.13.5/Ubuntu 24.04. A hash-locked transitive environment is still pending.
 - 5.3: **Validated**: GitHub Actions run 49226264426 succeeded, including all dependency, safety, compilation and strict pytest steps.
-- 5.4: Ruff severe-error lint introduced in CI; full formatting and style standardisation remain pending.
-- 5.5: Calendar, repository-safety, manifest compatibility and CLI failure-path tests added; coverage quantification remains pending.
-- 5.6: Explicit nonzero status and concise expected-error diagnostics added for experiment and analysis CLIs; hosted/local validation pending.
-- 5.7: **Initial protection validated** on ARIA and GitHub Actions; deeper secret detection and policy review pending.
+- 5.4: **Validated** severe-error Ruff lint on ARIA and GitHub CI; full formatting and style standardisation remain pending.
+- 5.5: Calendar, repository-safety, manifest compatibility and CLI tests validated (48 strict tests). Coverage measurement now added to CI; baseline measurement pending.
+- 5.6: **Validated**: CLI failure-path tests included in the 48 passing ARIA tests and successful CI workflow.
+- 5.7: **Initial tracked-path protection validated** on ARIA and CI. High-confidence tracked-text secret signatures now added; CI validation pending, historical secrets remain out of scope.
 - 5.8: **Validated on ARIA**: all 47 Phase 4 models and 72 CSV outputs matched byte-for-byte across five original-vs-current experiment groups.
 
 ## Initial validation
@@ -121,3 +121,29 @@ These checks demonstrate stability against the **frozen exploratory Phase 4 data
 The next commit adds Ruff, pinned to 0.17.7, as a development-only dependency. CI first checks severe syntax/undefined-name rules across all Python sources, then selected import/style and severe-error rules on the maintained engineering entry points. These are incremental linting gates, not a claim that the entire legacy codebase is fully formatted. On ARIA, install the new development dependency with `python -m pip install -e '.[dev,data]' -c constraints/aria-py313-direct.txt`; this does not require changing NumPy, Pandas or other pinned direct dependencies. Strict tests should then report **48 passes**.
 
 For expected invalid input, the `run_experiments.py` and `analyze_experiments.py` CLIs now print a concise failure to stderr and exit 2 rather than displaying a traceback. Unexpected programming exceptions still surface rather than being disguised. The successful CLI output, economic logic and experiment CSV format remain unchanged. Four subprocess tests cover these failure modes. Phase 3B remains open.
+
+## Engineering validation evidence — 2026-12-14
+
+On commit `11e0dd0e7a0ff5c6694abd1e32d4d345c9f03b7a`, the user reported:
+- `ruff check --select E9,F63,F7,F82 src scripts tests`: all checks passed;
+- `check_repository_safety.py`: passed;
+- `pytest -q -W error::DeprecationWarning`: **48 passed, 66.20 seconds**;
+- `pip check`: no broken requirements.
+
+GitHub Actions `49232276736`: **completed successfully**, including severe lint, safety and strict pytest. No new trading engine changes.
+
+## Branch-coverage and tracked-text controls (validation pending)
+
+Phase 5 now measures branch coverage across the `quantitative_etf` package with pytest-cov 7.1.0 and emits an ephemeral `coverage.xml` report in CI. A coverage percentage threshold is intentionally *not* enforced until a real baseline can be reviewed, avoiding an arbitrary and misleading pass/fail number. Subprocess CLIs are not necessarily included in Python package coverage with pytest-cov 7.x. This is an engineering test diagnostic, not proof of risk-management correctness.
+
+The tracked-file safeguard now scans eligible text source/docs for high-confidence AWS, GitHub token and private-key signatures. It reports only the path and pattern name, never matching token content. It fails closed on unreadable or oversized tracked text files. This is not comprehensive secret detection, does not scan all Git history, and cannot substitute for a dedicated security audit or credential rotation.
+
+ARIA verification after syncing the new commit:
+
+```bash
+python -m pip install -e '.[dev,data]' -c constraints/aria-py313-direct.txt
+python scripts/check_repository_safety.py
+python -m pytest -q -W error::DeprecationWarning --cov=quantitative_etf --cov-branch --cov-report=term-missing:skip-covered
+```
+
+Expected: **52 passing tests**, subject to host verification. Compare the observed coverage baseline before deciding a meaningful coverage threshold. All experiment artifacts must remain local and untracked. Phase 3B is still open.

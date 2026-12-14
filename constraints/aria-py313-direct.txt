@@ -12,3 +12,6 @@ openpyxl==3.1.5
 
 # Engineering lint dependency added in Phase 5; not part of ARIA's original baseline.
 ruff==0.17.7
+
+# New Phase 5 coverage tooling, separate from the original ARIA baseline.
+pytest-cov==7.1.0
