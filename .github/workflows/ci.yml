@@ -1,0 +1,42 @@
+name: Research engineering CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'development/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-regressions:
+    name: Python 3.13 synthetic regression and safety
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python 3.13.5
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+          cache: pip
+      - name: Install ARIA-tested direct dependency versions
+        run: |
+          python -m pip install --constraint constraints/aria-py313-direct.txt -e '.[dev,data]'
+          python -m pip check
+      - name: Reject restricted tracked data or credentials
+        run: python scripts/check_repository_safety.py
+      - name: Compile Python sources
+        run: python -m compileall -q src scripts tests
+      - name: Run synthetic and parser regression suite
+        run: python -m pytest -q -W error::DeprecationWarning

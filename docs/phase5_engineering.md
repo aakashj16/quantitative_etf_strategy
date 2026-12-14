@@ -4,13 +4,13 @@ Started 2026-12-14 from approved Phase 4 commit 543ef7c434809486bc5b954ebfdaa457
 
 ## Acceptance gates
 
-- 5.1: Date arithmetic compatibility candidate committed; strict regression validation pending.
-- 5.2: Capture and review the tested environment; establish reproducible dependency constraints.
-- 5.3: Synthetic-data CI, no live financial downloads.
-- 5.4: Incremental lint and formatting checks.
-- 5.5: Coverage and critical edge cases; six calendar tests added.
-- 5.6: CLI failure handling and exit codes.
-- 5.7: Guard against tracked private data and credentials.
+- 5.1: **Validated on ARIA.** 34 tests passed with `-W error::DeprecationWarning` on Python 3.13.5, 61.42 seconds, zero warnings.
+- 5.2: ARIA-reported direct versions recorded in `constraints/aria-py313-direct.txt`; CI validation pending. Not a transitive, hash-locked environment.
+- 5.3: GitHub Actions synthetic-only CI implemented; hosted execution pending.
+- 5.4: Python compilation check implemented; broader lint/format controls pending.
+- 5.5: Six calendar edge-case tests validated; repository-safety unit tests added.
+- 5.6: CLI failure handling and exit codes pending.
+- 5.7: Tracked-file data protection implemented; local and CI validation pending.
 - 5.8: Compare all 47 Phase 4 simulations against unchanged inputs and economic configurations before approval.
 
 ## Initial validation
@@ -24,6 +24,18 @@ python --version
 python -m pip list --format=json
 ```
 
-Expected: 34 passing tests, no deprecation warnings. The candidate fix is not yet verified on ARIA. Review dependency names and versions before creating a lock; do not publish private package information, local paths or credentials. Do not upgrade the environment before capturing the baseline.
+ARIA confirmed revision `c0e9808db2fa970a66ea737c91faa2b2087bfd52` on 2026-12-14, Python 3.13.5, strict test suite **34 passed in 61.42 seconds** with no deprecation warnings and `pip check` with no broken requirements. User-supplied package versions: numpy 2.5.5, pandas 2.3.3, PyYAML 6.0.4, pytest 9.2.0, yfinance 1.8.0, lxml 6.2.1, openpyxl 3.1.5. These seven direct versions are constrained for the CI reference environment, not the entire transitive dependency graph.
+
+To test the added engineering checks locally:
+
+```bash
+python scripts/check_repository_safety.py
+python -m compileall -q src scripts tests
+python -m pytest -q -W error::DeprecationWarning
+```
+
+The GitHub Actions workflow runs on pushes to main and development branches, pull requests and explicit dispatch; it installs the reference direct versions, checks `pip check`, audits all tracked paths and runs synthetic/parser tests. It does **not** download market data, run exploratory performance jobs or publish user datasets. Wait for the GitHub-hosted job result before marking stages 5.2, 5.3 or 5.7 complete.
+
+No code/data from the local environment is committed. Never add local paths or credentials to a dependency snapshot. The path guard is intentionally conservative: it rejects tracked .csv and .ipynb files, even synthetic ones, until an explicit reviewed exception is added. It cannot detect secrets in allowed textual source files, nor historical Git blobs; additional secret scanning and review are still necessary.
 
 Final regression must compare daily equity, metrics, after-tax curves and trades, not just terminal wealth. Frozen strategy parameters remain unchanged. Phase 3B remains open and primary investment research remains blocked.
