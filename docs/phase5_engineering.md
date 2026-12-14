@@ -147,3 +147,24 @@ python -m pytest -q -W error::DeprecationWarning --cov=quantitative_etf --cov-br
 ```
 
 Expected: **52 passing tests**, subject to host verification. Compare the observed coverage baseline before deciding a meaningful coverage threshold. All experiment artifacts must remain local and untracked. Phase 3B is still open.
+
+## Coverage baseline and risk-prioritised tests (2026-12-14)
+
+ARIA reported **52 strict tests passed in 96.27 seconds, 72% overall
+branch-inclusive coverage**, no deprecation warnings, and no broken dependencies.
+The tracked-file and high-confidence signature checks also passed.
+
+Critical module coverage: portfolio 96%, backtest 94%, execution 87%,
+risk management 76%, taxation 74%, data validation 72%, strategy 62%.
+The exploratory data orchestration `data_pipeline.py` had 0% coverage,
+though the separate Phase 3 finalizer already has independent tests.
+We prioritised four synthetic integration tests for the preparation
+orchestrator: missing MID150BEES repair and provisional gating; calendar
+session reconciliation; exclusion reasons and output immutability; and
+split warnings plus multiple-provider provenance. These tests include
+no external requests or licensed data and are **not yet validated**.
+
+Subsequent priority: risk-state transitions, tax decision paths, and
+data validation failures. Do not enforce an arbitrary coverage minimum
+or weaken safety logic to increase coverage. Primary research remains
+blocked pending Phase 3B.
