@@ -90,11 +90,11 @@ def test_calendar_rejects_unexpected_observed_session(source_fixture):
     calendar = f["root"] / "calendar.csv"
     calendar.write_text(
         "Date,Source\n2025-01-02,synthetic\n2025-01-03,synthetic\n"
-        "2025-01-06,synthetic\n2025-02-03,synthetic\n"
+        "2025-01-07,synthetic\n2025-02-03,synthetic\n"
     )
     report = f["prepare"](calendar=calendar)
     assert report["sessions"] == 3
-    assert report["unexpected_sessions"] == ["2025-01-07"]
+    assert report["unexpected_sessions"] == ["2025-01-06"]
     assert "Observed dates outside supplied exchange calendar" in report["blockers"]
     assert "No authoritative exchange calendar supplied" not in report["blockers"]
     assert len(pd.read_csv(f["output"] / "nse_calendar.csv")) == 4
