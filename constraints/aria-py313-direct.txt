@@ -1,0 +1,17 @@
+# Direct dependencies as reported by ARIA on 2026-12-14 (Python 3.13.5).
+# A reproducible set of direct constraints, NOT a fully resolved, hash-locked
+# cross-platform environment. Transitive dependencies are not pinned here.
+# Do not silently update these values to improve historical backtest metrics.
+numpy==2.5.5
+pandas==2.3.3
+PyYAML==6.0.4
+pytest==9.2.0
+yfinance==1.8.0
+lxml==6.2.1
+openpyxl==3.1.5
+
+# Engineering lint dependency added in Phase 5; not part of ARIA's original baseline.
+ruff==0.17.7
+
+# New Phase 5 coverage tooling, separate from the original ARIA baseline.
+pytest-cov==7.1.0

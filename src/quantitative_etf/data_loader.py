@@ -1,4 +1,5 @@
 """Local market data readers. No provider data is redistributed."""
+from datetime import timedelta
 from pathlib import Path
 import zipfile
 import pandas as pd
@@ -66,7 +67,7 @@ def download_yahoo(directory, symbols, start, end):
         target = directory / (symbol + '.csv')
         if target.exists():
             raise FileExistsError(target)
-        frame = yf.Ticker(symbol).history(start=start, end=str((pd.Timestamp(end)+pd.Timedelta(days=1)).date()), interval='1d', auto_adjust=False, actions=True, repair=False, keepna=True)
+        frame = yf.Ticker(symbol).history(start=start, end=str((pd.Timestamp(end)+timedelta(days=1)).date()), interval='1d', auto_adjust=False, actions=True, repair=False, keepna=True)
         if frame.empty:
             raise ValueError(f'No Yahoo data for {symbol}')
         frame = frame.reset_index()

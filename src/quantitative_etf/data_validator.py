@@ -1,3 +1,4 @@
+from datetime import timedelta
 import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set, Tuple
@@ -45,7 +46,7 @@ def _determine_true_month_ends(
         if (yr, mo) == last_ym:
             # Final month in calendar/data is only a true month-end if no Mon-Fri weekdays remain in that month
             month_last_day = dt + pd.offsets.MonthEnd(0)
-            rem_bdays = pd.bdate_range(dt + pd.Timedelta(days=1), month_last_day)
+            rem_bdays = pd.bdate_range(dt + timedelta(days=1), month_last_day)
             if len(rem_bdays) == 0:
                 true_ends.add(pd.Timestamp(dt))
         else:
@@ -118,7 +119,7 @@ def validate_market_data(
     start_ts = pd.Timestamp(test_start)
     if test_end is not None:
         requested_end_ts = pd.Timestamp(test_end)
-        if raw_dates[-1] < requested_end_ts - pd.Timedelta(days=max_end_date_gap_days):
+        if raw_dates[-1] < requested_end_ts - timedelta(days=max_end_date_gap_days):
             raise DataValidationError(
                 f"Dataset ends on {raw_dates[-1].date()}, which does not cover requested test_end {requested_end_ts.date()}."
             )
@@ -179,7 +180,7 @@ def validate_market_data(
         nse_cal: pd.DatetimeIndex = sliced["nse_calendar"]
         if len(nse_cal) == 0:
             raise DataValidationError("Supplied 'nse_calendar' is empty.")
-        if nse_cal[-1] < calendar_end_ts - pd.Timedelta(days=max_end_date_gap_days):
+        if nse_cal[-1] < calendar_end_ts - timedelta(days=max_end_date_gap_days):
             raise DataValidationError(
                 f"Supplied 'nse_calendar' ends on {nse_cal[-1].date()}, before requested test_end {calendar_end_ts.date()}."
             )

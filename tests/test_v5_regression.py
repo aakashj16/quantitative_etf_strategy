@@ -1,3 +1,4 @@
+from datetime import timedelta
 import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set, Tuple
@@ -204,7 +205,7 @@ def test_v5_regression_suite() -> None:
 
     # TEST 17 (BUG-V4-07): Calendar with 3 extra expected sessions beyond dataset end raises DataValidationError
     syn_short_end = {k: (v.copy() if hasattr(v, "copy") else v) for k, v in syn.items()}
-    extra_days = pd.bdate_range(dates[-1] + pd.Timedelta(days=1), periods=3)
+    extra_days = pd.bdate_range(dates[-1] + timedelta(days=1), periods=3)
     syn_short_end["nse_calendar"] = dates.append(extra_days)
     try:
         run_backtest(syn_short_end, StrategyConfig(), test_start="2022-01-03", test_end=str(extra_days[-1].date()))
