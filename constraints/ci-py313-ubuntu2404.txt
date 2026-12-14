@@ -1,0 +1,38 @@
+# Fully version-pinned CI reference environment from successful GitHub job
+# Workflow run 49281249987; Ubuntu 24.04 x64; CPython 3.13.5; 2026-12-14.
+# The resolver must honor these pins for all installed application/dev/data
+# dependencies. This is NOT a cryptographic hash-locked or cross-platform lock.
+# Excludes the editable project itself and pip (tooling versions can differ).
+beautifulsoup4==4.15.0
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+coverage==7.18.0
+curl-cffi==0.17.1
+et-xmlfile==2.0.0
+idna==3.22
+iniconfig==2.3.1
+lxml==6.2.1
+numpy==2.5.5
+openpyxl==3.1.5
+packaging==26.4
+pandas==2.3.3
+peewee==4.5.3
+platformdirs==4.14.10
+pluggy==1.7.0
+protobuf==7.37.0
+pycparser==3.12
+pygments==2.21.0
+pytest==9.2.0
+pytest-cov==7.1.0
+python-dateutil==4.0.0
+pytz==2026.6
+PyYAML==6.0.4
+requests==2.34.2
+ruff==0.17.7
+soupsieve==4.1.5
+typing-extensions==4.16.0
+tzdata==2026.6
+urllib3==2.8.0
+websockets==17.4
+yfinance==1.8.0

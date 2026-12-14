@@ -188,3 +188,26 @@ current, complete or personalised.
 Test count expectation: **67** (56 existing + 11 new test cases via parametrization).
 CI/ARIA verification is still required. Do not change investor parameters or core
 risk/tax functions based merely on these tests. Phase 3B remains open.
+
+## Complete transitive version snapshot for CI (2026-12-14)
+
+GitHub Actions run `49281249987` successfully installed and tested the
+full environment on Ubuntu 24.04 x64 with CPython 3.13.5. The installation
+log includes exact installed versions of the full dependency graph.
+Those were recorded in `constraints/ci-py313-ubuntu2404.txt`, excluding
+the editable project itself and pip. It includes both direct and transitive
+libraries such as `coverage`, `curl-cffi`, `pytest-cov`, `python-dateutil`,
+`urllib3`, `yfinance`, `ruff` and their tested versions. This **version-
+pinned snapshot is more complete** than the original direct-only constraints.
+
+The next CI job must prove the pinned complete constraints resolve and
+all tests pass on the same runner image. Do not call the snapshot a
+cryptographically hash-locked or portable dependency lock: there are no
+wheel hashes, interpreter/OS constraints remain material, and the package
+index may change. Pip/build tooling may also vary.
+
+ARIA may verify with `python -m pip check` and the existing strict pytest
+suite without changing its installed packages. Do not automatically
+`pip install -U`; preserving the original ARIA research environment
+is preferable to gratuitous dependency upgrades. The reference versions
+are derived from the successful CI installation log, not guesses.
