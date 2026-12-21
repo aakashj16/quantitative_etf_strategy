@@ -1,7 +1,13 @@
 # Changelog
 
-## 0.2.0 (development)
+This repository documents **research-software** milestones, not financial investment performance.
 
-- Initial research repository structure and packaging.
-- Phase 3A: local multi-provider data pipeline, official NSE repairs, provenance, exploratory data adapter and snapshot finalizer. Integrated validation: 23 tests passed and both exploratory accounting checks passed. Primary investment research remains blocked by Phase 3B.
-- Phase 4: reproducible exploratory benchmark and ablation experiments, descriptive regime and risk analysis, cost/tax summaries and fixed slippage sensitivity. Validated on ARIA: 28 tests passed, 47 reconciled simulations; owner approved merge on 2026-12-13. Phase 3B remains open; no certified investment performance or capital deployment approval.
+## 0.2.0 (development — no published release approved)
+
+- Modular ETF research engine and research configuration loader.
+- Phase 3A: local multi-provider data audit, official NSE price repairs, provenance and exploratory data adapters; 23 initial integration tests passed. Independent Phase 3B investment-data certification remains open.
+- Phase 4: passive benchmark comparisons, frozen strategy ablations, regime/risk/cost analysis and fixed execution-cost sensitivity. 47 exploratory simulations accepted as research software outputs; **no certified performance claim**.
+- Phase 5: strict compatibility, synthetic CI, Ruff, test coverage, repository safety, CLI reliability and reproducible regression checks. At acceptance: 67 tests, 77% branch-inclusive coverage, and 47/47 saved simulations with 72/72 output CSVs identical.
+- Phase 6 (in progress): documentation, installation guides, architecture, contributor/security policies and pre-release checklist.
+
+See [Phase 6 release checklist](docs/release_checklist.md). No tag, hosted trading system or production investment deployment is implied by the version declared in `pyproject.toml`.
