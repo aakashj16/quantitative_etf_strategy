@@ -21,6 +21,7 @@ def _estimate_incremental_terminal_tax(
     final_close: Dict[str, float],
 ) -> float:
     hypothetical_lots: List[RealizedLot] = []
+    dp_charged: Set[str] = set()
     for sym, lots in strat.state.tax_lots.items():
         p = strat._safe_price(sym, final_close)
         if p is None:
@@ -30,7 +31,9 @@ def _estimate_incremental_terminal_tax(
                 bd = calculate_zerodha_etf_cost_breakdown(
                     sym, "SELL", lot.qty * p, final_date,
                     strat.cfg.is_female_primary_holder, strat.cfg.slippage_rate,
+                    include_dp_charge=(sym not in dp_charged),
                 )
+                dp_charged.add(sym)
                 hypothetical_lots.append(
                     RealizedLot(
                         symbol=sym,

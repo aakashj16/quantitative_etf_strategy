@@ -76,19 +76,28 @@ def prepare(yahoo, google_mid, fund, output, *, patch=None, nse_files=(), calend
         data[key] = pd.DataFrame({s:bars[s][field].reindex(sessions) for s in SYMBOLS})
     # Avoid using Yahoo cash adjusted prices as a second income source.
     data['adj_close'][CASH] = data['close'][CASH]
+    written = []
     for key, frame in data.items():
-        frame.to_csv(output/(key+'.csv'), index_label='Date')
-    dist.rename('Distribution').to_csv(output/'liquid_distributions_provisional.csv', index_label='Date')
-    rates.rename('Gross_amount_assumed_INR').to_csv(output/'liquid_rates_reported.csv', index_label='Date')
+        path = output/(key+'.csv')
+        frame.to_csv(path, index_label='Date')
+        written.append(path)
+    dist_path = output/'liquid_distributions_provisional.csv'
+    dist.rename('Distribution').to_csv(dist_path, index_label='Date')
+    written.append(dist_path)
+    rates_path = output/'liquid_rates_reported.csv'
+    rates.rename('Gross_amount_assumed_INR').to_csv(rates_path, index_label='Date')
+    written.append(rates_path)
     if full_calendar is not None:
-        pd.Series(full_calendar,name='Date').to_csv(output/'nse_calendar.csv',index=False)
+        cal_path = output/'nse_calendar.csv'
+        pd.Series(full_calendar,name='Date').to_csv(cal_path,index=False)
+        written.append(cal_path)
     report = {'primary_ready':False,'mode':'exploratory_audit','sessions':len(sessions),'quality':quality,
               'repairs':repairs,'excluded_dates':exclusions,'unexpected_sessions':list(non_sessions.strftime('%Y-%m-%d')),
               'dividend_conflicts':conflicts,'fund_missing_calendar_dates':absent_days,'fund_missing_session_dates':absent_sessions,
               'reported_distribution_sum':float(dist.sum()),'unverified_splits':split_events,'blockers':blockers}
     inputs = dict(yahoo=yahoo,google_mid=google_mid,fund=fund,patch=patch,calendar=calendar)
     inputs.update({f'nse_{i}':p for i,p in enumerate(nse_files)})
-    provenance = manifest(inputs,dict(start=start,end=end,conflict=conflict,rate_conversion='gross rate times NAV (unverified)',alignment='first session on or after reported date (exploratory)',exclusions=exclusions))
+    provenance = manifest(inputs,dict(start=start,end=end,conflict=conflict,rate_conversion='gross rate times NAV (unverified)',alignment='first session on or after reported date (exploratory)',exclusions=exclusions), outputs=written)
     (output/'quality.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     (output/'provenance.json').write_text(json.dumps(provenance,indent=2),encoding='utf-8')
     return report

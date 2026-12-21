@@ -4,6 +4,7 @@ from pathlib import Path
 from dataclasses import replace
 import numpy as np
 import pandas as pd
+from .data_provenance import verify_provenance
 
 FIELDS = ('open', 'high', 'low', 'close', 'adj_close', 'volume')
 SYMBOLS = ('NIFTYBEES.NS','JUNIORBEES.NS','MID150BEES.NS','BANKBEES.NS','PSUBNKBEES.NS','ITBEES.NS','CPSEETF.NS','INFRABEES.NS','GOLDBEES.NS','LIQUIDBEES.NS')
@@ -16,7 +17,7 @@ def _read(path):
     return frame.apply(pd.to_numeric, errors='raise')
 
 
-def load_prepared(directory, *, exploratory=False):
+def load_prepared(directory, *, exploratory=False, allow_legacy_provenance=False):
     """Return the exact engine input contract and the associated audit report.
 
     Only explicitly exploratory use of provisional distributions is supported.
@@ -29,6 +30,11 @@ def load_prepared(directory, *, exploratory=False):
         raise ValueError('Primary research is not supported by this provisional data adapter')
     if report.get('mode') != 'exploratory_audit':
         raise ValueError('Expected an exploratory audit package')
+    required_outputs = [key + '.csv' for key in FIELDS] + ['liquid_distributions_provisional.csv']
+    prov_status = verify_provenance(
+        root, required_outputs, allow_legacy_provenance=allow_legacy_provenance
+    )
+    report = {**report, **prov_status}
     data = {key: _read(root/(key+'.csv')) for key in FIELDS}
     dates = data['close'].index
     if len(dates) != report['sessions'] or not len(dates):
@@ -58,10 +64,12 @@ def load_prepared(directory, *, exploratory=False):
     return data, report
 
 
-def run_prepared(directory, configs='configs', *, exploratory=False):
+def run_prepared(directory, configs='configs', *, exploratory=False, allow_legacy_provenance=False):
     from .config_loader import load_research_config
     research = load_research_config(configs, exploratory=exploratory)
-    data, report = load_prepared(directory, exploratory=exploratory)
+    data, report = load_prepared(
+        directory, exploratory=exploratory, allow_legacy_provenance=allow_legacy_provenance
+    )
     # Exploratory calendar assumptions do not justify silently dropping any ETF.
     research = replace(research, strategy=replace(research.strategy, allow_reduced_universe=False, require_volume=True))
     result = research.run(data)

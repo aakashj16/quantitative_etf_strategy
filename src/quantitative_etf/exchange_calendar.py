@@ -2,6 +2,16 @@
 from datetime import timedelta
 import pandas as pd
 
+SPECIAL_SESSIONS = (
+    '2023-11-12',
+    '2024-01-20',
+    '2024-03-02',
+    '2024-05-18',
+    '2025-02-01',
+    '2026-02-01',
+    '2026-11-08',
+)
+
 
 def read_calendar(path, start, end):
     df = pd.read_csv(path)

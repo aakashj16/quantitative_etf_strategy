@@ -2,7 +2,7 @@
 
 **Review date:** 21 December 2026  
 **Branch:** `development/phase-6`  
-**Status:** Engineering and packaging checks passed; **owner approval and merge pending**. No release tag or published GitHub release is authorised by this record.
+**Status:** Engineering and packaging checks passed; **merged into `main` via PR #2 (`6e16da6`, status updated 2026-12-21).** No release tag or published GitHub release is authorised by this record.
 
 ## Evidence
 
@@ -47,8 +47,8 @@ Suggested public-facing materials: README; architecture, installation and reprod
 - [x] Phase 6 branch local tests passed.
 - [x] Phase 6 branch CI and package-content audit passed.
 - [x] Reviewed changed paths; no investment engine/configuration changes or tracked price files.
-- [ ] Owner reviews and approves Phase 6 PR.
-- [ ] Merge Phase 6 into `main` without force and confirm `main` CI.
+- [x] Owner reviews and approves Phase 6 PR (merged via PR #2, `6e16da6`, updated 2026-12-21).
+- [x] Merge Phase 6 into `main` without force and confirm `main` CI (merged via PR #2, `6e16da6`).
 - [ ] Owner separately approves `0.2.0` tag, release notes and publication.
 - [ ] If approved, verify the tag points to the exact reviewed `main` revision and inspect assets before publication.
 

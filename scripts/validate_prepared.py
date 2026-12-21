@@ -16,6 +16,7 @@ def main():
     p.add_argument('--fetch-nse',help='Local directory for official repair reports')
     p.add_argument('--run-exploratory',action='store_true')
     p.add_argument('--verify-accounting',action='store_true',help='Require complete valuation and reconcile terminal equity')
+    p.add_argument('--allow-legacy-provenance',action='store_true',help='Allow legacy provenance.json files that omit output_sha256 checksums')
     a = p.parse_args()
     if a.verify_accounting and not a.run_exploratory:
         p.error('--verify-accounting requires --run-exploratory')
@@ -25,8 +26,17 @@ def main():
         status = fetch_repairs(plan,a.fetch_nse)
         print(json.dumps({'reports_with_errors':sum('error' in v for v in status.values()),'unresolved_rows':sum(len(v['missing_symbols']) for v in status.values())},indent=2))
     if a.run_exploratory:
-        result, report = run_prepared(a.prepared,a.configs,exploratory=True)
-        summary = {'mode':'exploratory_only','primary_ready':False,'final_value':float(result['primary_final_value']),'blockers':report['blockers']}
+        result, report = run_prepared(
+            a.prepared, a.configs, exploratory=True,
+            allow_legacy_provenance=a.allow_legacy_provenance,
+        )
+        summary = {
+            'mode':'exploratory_only',
+            'primary_ready':False,
+            'provenance_status':report.get('provenance_status'),
+            'final_value':float(result['primary_final_value']),
+            'blockers':report['blockers'],
+        }
         if a.verify_accounting:
             close = pd.read_csv(Path(a.prepared)/'close.csv',index_col='Date',parse_dates=['Date'])
             curve = result['gross_equity_curve']

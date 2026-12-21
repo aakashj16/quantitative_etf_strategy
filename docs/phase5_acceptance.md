@@ -1,7 +1,7 @@
 # Phase 5 — Engineering acceptance review
 
 Date: 2026-12-14  
-Status: **Engineering checks satisfied; explicit owner approval and merge pending.**  
+Status: **Engineering checks satisfied; merged into `main` via PR #1 (`01d5e8e`, status updated 2026-12-21).**  
 Source branch: `development/phase-5`, validation revision `f735153f29a81d38078319f2225c37e6b13453e4`.  
 Base: Phase 4 approved `main` at `543ef7c434809486bc5b954ebfdaa457ec50cc60`.
 

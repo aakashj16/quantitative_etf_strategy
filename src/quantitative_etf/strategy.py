@@ -241,10 +241,14 @@ class AdaptiveETFMomentumStrategyV6(PortfolioMixin, CorporateActionsMixin, Indic
 
         allowed_eq_slots = 1 if (self.cfg.use_caution_brake and self.state.mode == "CAUTION") else self.cfg.max_slots
         selected_eq: List[str] = []
-        currently_held_eq = [
-            s for s, q in self.state.positions.items()
-            if q > 0 and s in available_offensive and s not in stopped_today
-        ]
+        rank_pos = {sym: idx for idx, sym in enumerate(ranked_symbols)}
+        currently_held_eq = sorted(
+            [
+                s for s, q in self.state.positions.items()
+                if q > 0 and s in available_offensive and s not in stopped_today
+            ],
+            key=lambda s: (rank_pos.get(s, len(ranked_symbols)), s),
+        )
         if self.cfg.keep_rank_buffer > 0:
             for sym in currently_held_eq:
                 if sym in ranked_symbols[: self.cfg.keep_rank_buffer] and len(selected_eq) < allowed_eq_slots:
