@@ -9,7 +9,7 @@ Status: **pre-release documentation in development**. The repository declares ve
 - [x] Environment installation and data-free tests documented.
 - [x] Local-only experiment and provenance workflow documented.
 - [x] Research methodology, limitations, contribution and security guidance drafted.
-- [ ] Relative links and examples checked by automated tests and manual review.
+- [ ] Relative documentation links validated by CI; successful workflow execution still required. Examples require manual review.
 - [ ] Owner approves the public-facing wording and no proprietary data exposure.
 
 ## B. Engineering verification
