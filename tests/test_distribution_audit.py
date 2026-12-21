@@ -115,3 +115,10 @@ def test_normal_sdist_directories_are_accepted(tmp_path):
         for member, content in source_members:
             archive.addfile(member, io.BytesIO(content))
     assert audit.audit_artifacts(wheel, rebuilt, root)["package_modules"] == 2
+
+
+def test_generated_setuptools_setup_cfg_is_allowed(tmp_path):
+    root, wheel, sdist = make_archives(
+        tmp_path, sdist_extra={"setup.cfg": "[egg_info]\ntag_build =\n"}
+    )
+    assert audit.audit_artifacts(wheel, sdist, root)["version"] == "0.2.0"

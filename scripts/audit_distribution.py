@@ -31,7 +31,7 @@ SOURCE_PREFIXES = {
 DIST_INFO_FILES = {"METADATA", "WHEEL", "RECORD", "top_level.txt", "entry_points.txt"}
 EGG_INFO_FILES = {"PKG-INFO", "SOURCES.txt", "dependency_links.txt",
                   "requires.txt", "top_level.txt", "entry_points.txt"}
-TEXT_ENDINGS = {".py", ".md", ".txt", ".yaml", ".toml", ".in"}
+TEXT_ENDINGS = {".py", ".md", ".txt", ".yaml", ".toml", ".in", ".cfg"}
 SIGNATURES = {
     "AWS access key": re.compile(r"(?<![A-Za-z0-9])(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Za-z0-9])"),
     "GitHub token": re.compile(
@@ -110,6 +110,9 @@ def _read_sdist(path, expected_root):
 
 
 def _allowed_sdist(name, package):
+    # setuptools generates setup.cfg inside sdists even without a tracked file.
+    if name == "setup.cfg":
+        return True
     if name in ROOT_FILES:
         return True
     if name.startswith(f"src/{package}.egg-info/"):
