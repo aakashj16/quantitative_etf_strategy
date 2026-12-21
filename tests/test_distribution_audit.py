@@ -25,6 +25,7 @@ def make_archives(tmp_path, *, wheel_omit=None, sdist_extra=None):
         "CONTRIBUTING.md": "Contributors",
         "SECURITY.md": "Security",
         "MANIFEST.in": "include README.md",
+        "PKG-INFO": "Metadata-Version: 2.4\\nVersion: 0.2.0\\n",
         "pyproject.toml": '[project]\nname = "quantitative-etf-strategy"\nversion = "0.2.0"\n',
         "docs/architecture.md": "Architecture",
         "src/quantitative_etf/__init__.py": "",

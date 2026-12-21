@@ -18,7 +18,7 @@ MAX_MEMBER_BYTES = 3 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 24 * 1024 * 1024
 ROOT_FILES = {
     "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md",
-    "SECURITY.md", "pyproject.toml", "MANIFEST.in",
+    "SECURITY.md", "pyproject.toml", "MANIFEST.in", "PKG-INFO",
 }
 SOURCE_PREFIXES = {
     "src/quantitative_etf/": ".py",
@@ -174,6 +174,9 @@ def audit_artifacts(wheel, sdist, root):
     )
     if not required.issubset(sdists):
         raise ValueError("Source archive omitted required public documentation")
+    pkg_info = sdists.get("PKG-INFO", b"")
+    if f"Version: {version}\n".encode() not in pkg_info:
+        raise ValueError("Source metadata missing expected version")
     metadata_name = f"{package}-{version}.dist-info/METADATA"
     metadata = wheels.get(metadata_name)
     if metadata is None or f"Version: {version}\n".encode() not in metadata:
