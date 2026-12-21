@@ -1,6 +1,6 @@
 # Phase 6 — Release acceptance checklist
 
-Status: **pre-release documentation in development**. The repository declares version `0.2.0` in `pyproject.toml`, but no Phase 6 public release or tag has been approved here.
+Status: **pre-release acceptance review; publication not approved**. The repository declares version `0.2.0` in `pyproject.toml`, but no Phase 6 public release or tag has been approved here.
 
 ## A. Documentation quality
 
@@ -18,9 +18,9 @@ Status: **pre-release documentation in development**. The repository declares ve
 - [x] Historical ARIA baseline: 67 strict tests and 77% branch-inclusive coverage.
 - [x] Historical 47/47 experiment comparisons and 72/72 exported CSVs identical.
 - [x] GitHub CI with complete version-pinned 33-package reference environment passed.
-- [ ] Phase 6 branch CI checks pass on the final documentation revision.
+- [ ] Phase 6 branch CI checks pass on the **final acceptance-documentation revision** (previous packaging revision passed).
 - [ ] Confirm no tracked restricted data and no unexpected source/config changes.
-- [ ] Validate built source distribution and wheel with the new fail-closed archive audit; review contents before tagging.
+- [x] GitHub CI built and audited both release candidates: 87 sdist files, 33 wheel files, 28 matching Python modules (run 50737573319). Manual release-asset review still required before tagging.
 
 ## C. Public release decision
 

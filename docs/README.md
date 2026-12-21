@@ -8,6 +8,8 @@
 - [Research methodology](research_methodology.md): frozen V6 hypothesis, benchmarks, ablations, risk and costs
 - [Limitations](limitations.md): explicit investment-data blockers and engineering caveats
 - [Release checklist](release_checklist.md): Phase 6 acceptance and owner sign-off
+- [Phase 6 acceptance review](phase6_acceptance.md): test, distribution and integrity evidence
+- [Draft v0.2.0 release notes](release_notes_draft_0.2.0.md): unpublished wording for owner review
 
 ## Historical phase evidence
 
