@@ -1,0 +1,18 @@
+include README.md LICENSE CONTRIBUTING.md SECURITY.md CHANGELOG.md
+recursive-include docs *.md
+recursive-include configs *.yaml
+recursive-include constraints *.txt
+recursive-include scripts *.py *.md
+recursive-include tests *.py
+recursive-include src/quantitative_etf *.py
+prune data
+prune outputs
+prune notebooks
+prune .github
+prune .venv
+prune build
+prune dist
+global-exclude *.csv *.tsv *.xls *.xlsx *.parquet *.feather *.arrow
+global-exclude *.zip *.gz *.tar *.7z *.sqlite *.db *.pkl *.pickle *.ipynb
+global-exclude *.pem *.key *.env *.log
+global-exclude __pycache__ *.pyc *.pyo .DS_Store

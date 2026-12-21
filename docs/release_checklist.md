@@ -9,7 +9,7 @@ Status: **pre-release documentation in development**. The repository declares ve
 - [x] Environment installation and data-free tests documented.
 - [x] Local-only experiment and provenance workflow documented.
 - [x] Research methodology, limitations, contribution and security guidance drafted.
-- [ ] Relative documentation links validated by CI; successful workflow execution still required. Examples require manual review.
+- [x] Relative documentation links validated by CI and ARIA (73 tests). Examples require manual review.
 - [ ] Owner approves the public-facing wording and no proprietary data exposure.
 
 ## B. Engineering verification
@@ -20,7 +20,7 @@ Status: **pre-release documentation in development**. The repository declares ve
 - [x] GitHub CI with complete version-pinned 33-package reference environment passed.
 - [ ] Phase 6 branch CI checks pass on the final documentation revision.
 - [ ] Confirm no tracked restricted data and no unexpected source/config changes.
-- [ ] Review package distribution contents (source archive and wheel) for licensed data and secrets before tagging.
+- [ ] Validate built source distribution and wheel with the new fail-closed archive audit; review contents before tagging.
 
 ## C. Public release decision
 
@@ -53,3 +53,17 @@ Historical inputs not certified; LIQUIDBEES distribution/reinvestment model prov
 ### Data policy
 
 No raw provider price files or empirical market-data exports are shipped.
+
+## Packaging audit procedure
+
+From the repository root in the Python 3.13.5 reference environment:
+
+```bash
+python -m pip install 'build==1.3.0' 'pyproject_hooks==1.3.3'
+python -m build --sdist --wheel --outdir dist
+python scripts/audit_distribution.py \\
+  --sdist dist/quantitative_etf_strategy-0.2.0.tar.gz \\
+  --wheel dist/quantitative_etf_strategy-0.2.0-py3-none-any.whl
+```
+
+The auditor rejects unexpected archives, source-module mismatches, path traversal, symlinks, excessive sizes, suspicious credentials, or inclusion of market-data artifacts. Both archives must carry a matching Python package; the source distribution must contain the project's public documentation. The CI workflow builds and audits release candidates but **does not publish**, tag or upload them.
