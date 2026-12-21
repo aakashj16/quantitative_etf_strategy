@@ -97,3 +97,20 @@ def test_release_audit_cannot_misrepresent_version(tmp_path):
                    "Version: 0.3.0\n")
     with pytest.raises(ValueError, match="Disallowed wheel"):
         audit.audit_artifacts(wheel, sdist, root)
+
+
+def test_normal_sdist_directories_are_accepted(tmp_path):
+    root, wheel, sdist = make_archives(tmp_path)
+    with tarfile.open(sdist, "r:gz") as original:
+        source_members = [(member, original.extractfile(member).read())
+                          for member in original if member.isfile()]
+    rebuilt = tmp_path / "with_directory.tar.gz"
+    with tarfile.open(rebuilt, "w:gz") as archive:
+        for directory in ("quantitative_etf_strategy-0.2.0/",
+                          "quantitative_etf_strategy-0.2.0/docs/"):
+            member = tarfile.TarInfo(directory)
+            member.type = tarfile.DIRTYPE
+            archive.addfile(member)
+        for member, content in source_members:
+            archive.addfile(member, io.BytesIO(content))
+    assert audit.audit_artifacts(wheel, rebuilt, root)["package_modules"] == 2

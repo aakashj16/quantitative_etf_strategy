@@ -86,9 +86,12 @@ def _read_sdist(path, expected_root):
     members = {}
     with tarfile.open(path, "r:gz") as tar:
         for member in tar.getmembers():
-            name = _safe_path(member.name).as_posix()
             if member.isdir():
+                # setuptools sdists include directory members ending with '/'.
+                # Validate their paths without extraction or writing files.
+                _safe_path(member.name.rstrip("/"))
                 continue
+            name = _safe_path(member.name).as_posix()
             if not member.isfile() or member.issym() or member.islnk():
                 raise ValueError(f"Non-file archive member: {name}")
             if not name.startswith(expected_root + "/"):
