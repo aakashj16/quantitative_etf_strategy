@@ -84,10 +84,12 @@ def _assert_full_accounting_reconciliation(res: dict, final_close: Dict[str, flo
         + st.total_liquid_non_price_return
     )
     actual_gross = float(res["gross_equity_curve"].iloc[-1])
-    assert abs(expected_gross - actual_gross) < 1e-4, (
-        f"Physical equity conservation failed: expected={expected_gross:.4f}, actual={actual_gross:.4f}"
-    )
-    assert st.cash >= -1e-9, f"Negative cash detected: {st.cash}"
+    if abs(expected_gross - actual_gross) >= 1e-4:
+        raise ValueError(
+            f"Physical equity conservation failed: expected={expected_gross:.4f}, actual={actual_gross:.4f}"
+        )
+    if st.cash < -1e-9:
+        raise ValueError(f"Negative cash detected: {st.cash}")
 
     if res["tax_funding_mode"] == "INTERNALLY_FUNDED_FROM_PORTFOLIO":
         tax_sum = (
@@ -95,8 +97,16 @@ def _assert_full_accounting_reconciliation(res: dict, final_close: Dict[str, flo
             + res["outstanding_tax_payable"]
             + res["terminal_fy_tax_provision"]
         )
-        assert abs(res["total_assessed_realized_tax"] - tax_sum) < 0.05
+        if abs(res["total_assessed_realized_tax"] - tax_sum) >= 0.05:
+            raise ValueError(
+                f"Internal tax reconciliation failed: expected={tax_sum:.2f}, "
+                f"actual={res['total_assessed_realized_tax']:.2f}"
+            )
         expected_net = actual_gross - res["outstanding_tax_payable"] - res["terminal_fy_tax_provision"]
-        assert abs(float(res["equity_curve"].iloc[-1]) - expected_net) < 0.05
+        actual_net = float(res["equity_curve"].iloc[-1])
+        if abs(actual_net - expected_net) >= 0.05:
+            raise ValueError(
+                f"Net equity reconciliation failed: expected={expected_net:.4f}, actual={actual_net:.4f}"
+            )
 
 assert_accounting_reconciliation = _assert_full_accounting_reconciliation

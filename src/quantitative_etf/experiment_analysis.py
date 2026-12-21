@@ -99,7 +99,7 @@ def analyze(results, prepared, output):
         regime_definition='Prior 63-session Nifty return >5% bullish, <-5% bearish, otherwise sideways',
         regime_status='Descriptive thresholds defined after initial benchmark results; not confirmatory',
         notes=['First session return includes entry costs','2026 is partial year','Rolling windows overlap',
-               'Terminal tax proxy excludes liquidation fees and external tax opportunity cost',
+               'Terminal tax proxy deducts estimated liquidation fees (slippage, statutory charges, and once-per-symbol DP fee) from tax proceeds, does not subtract liquidation fees from equity, and excludes external tax opportunity cost',
                'Ablation effects are conditional; no parameter selection'],
         blockers=manifest['blockers'],output_sha256={p.name:digest(p) for p in sorted(out.glob('*.csv'))}),indent=2))
     return tables

@@ -44,7 +44,13 @@ Local provider exports / official exchange reports / AMC records
         metrics, curves, logs, hashes, reports
 ```
 
-The prepared-data adapter **rejects primary use of provisional inputs**. The CI suite uses synthetic fixtures and does not retrieve live market data.
+The prepared-data adapter **rejects primary use of provisional inputs** and verifies `provenance.json` output checksums by default (legacy Phase 3 snapshots without `output_sha256` require explicit opt-in via `--allow-legacy-provenance`). The CI suite uses synthetic fixtures and does not retrieve live market data.
+
+## Modeling and configuration notes
+
+- **No runtime AI/ML:** The strategy executes 100% deterministic rules (momentum ranking, trend/cash filters, ATR trailing stops, and drawdown controls) with no AI or machine learning model at runtime. AI tools were used only as development assistants.
+- **Tax exemption default:** `equity_ltcg_exemption_override` in `src/quantitative_etf/config.py` defaults to `0.0`, turning off the annual equity LTCG exemption inside backtests on the assumption that an investor uses that exemption outside this strategy.
+- **Config defaults vs YAML:** Direct Python calls to `StrategyConfig()` default to `require_volume=False` and `require_complete_calendar=False`, whereas `configs/backtest.yaml` sets both to `true`. Load frozen settings via `load_research_config('configs')` rather than bare `StrategyConfig()` defaults. Mandatory risk-cap trims also apply a fixed `0.9975` weight buffer in `src/quantitative_etf/execution.py` so post-cost equity stays within cap.
 
 ## Quick start
 
@@ -100,7 +106,7 @@ These commands **do not download** or create the required market-data snapshot. 
 
 ## Validation record
 
-At Phase 5 acceptance (December 2026), **67 synthetic/regression tests passed**, with **77% overall branch-inclusive coverage**. The owner also checked **47 exploratory simulations** and **72 output CSVs** byte-for-byte against their earlier baseline. These checks support engineering reproducibility, **not certified market-data accuracy, legal tax correctness, executable trading performance, or future returns**. See the [Phase 5 acceptance review](docs/phase5_acceptance.md).
+At current maintenance checks (December 2026), **91 synthetic/regression tests pass** (updating the Phase 5 acceptance baseline of 67 tests and 77% overall branch-inclusive coverage). The owner also checked **47 exploratory simulations** and **72 output CSVs** byte-for-byte against their earlier baseline. These checks support engineering reproducibility, **not certified market-data accuracy, legal tax correctness, executable trading performance, or future returns**. See the [Phase 5 acceptance review](docs/phase5_acceptance.md) and [Phase 6 acceptance review](docs/phase6_acceptance.md).
 
 ## License
 

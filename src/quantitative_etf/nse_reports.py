@@ -10,9 +10,9 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 import pandas as pd
 import numpy as np
+from .exchange_calendar import SPECIAL_SESSIONS
 from .prepared_data import SYMBOLS
 
-SPECIAL_SESSIONS = ('2023-11-12','2024-01-20','2024-03-02','2024-05-18','2026-02-01','2026-11-08')
 KNOWN_HOLIDAY = '2026-01-15'  # NSE/CMTR/72260
 
 

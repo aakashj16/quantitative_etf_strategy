@@ -7,6 +7,8 @@ from pathlib import Path
 import zipfile
 import numpy as np
 import pandas as pd
+from quantitative_etf.data_provenance import PROVENANCE_SCHEMA_VERSION, sha256_file
+from quantitative_etf.exchange_calendar import SPECIAL_SESSIONS
 
 SYMBOLS = [s + '.NS' for s in ('NIFTYBEES','JUNIORBEES','MID150BEES','BANKBEES','PSUBNKBEES','ITBEES','CPSEETF','INFRABEES','GOLDBEES','LIQUIDBEES')]
 FIELDS = ['Open','High','Low','Close','Volume']
@@ -14,7 +16,7 @@ START, END = '2020-12-01', '2026-12-11'
 # Historical calendar candidate: annual CMTR 42877,46623,50560,54757,59722,65587,71775;
 # includes observed amendments and special sessions. Not a certified clearing calendar.
 HOLIDAYS = {2020:'12-25',2021:'01-26 03-11 03-29 04-02 04-14 04-21 05-13 07-21 08-19 09-10 10-15 11-05 11-19',2022:'01-26 03-01 03-18 04-14 04-15 05-03 08-09 08-15 08-31 10-05 10-26 11-08',2023:'01-26 03-07 03-30 04-04 04-07 04-14 05-01 06-29 08-15 09-19 10-02 10-24 11-14 11-27 12-25',2024:'01-22 01-26 03-08 03-25 03-29 04-11 04-17 05-01 05-20 06-17 07-17 08-15 10-02 11-15 11-20 12-25',2025:'02-26 03-14 03-31 04-10 04-14 04-18 05-01 08-15 08-27 10-02 10-22 11-05 12-25',2026:'01-15 01-26 03-03 03-26 03-31 04-03 04-14 05-01 05-28 06-26 09-14 10-02 10-20 11-10 11-24 12-25'}
-SPECIAL = '2023-11-12 2024-01-20 2024-03-02 2024-05-18 2025-02-01 2026-02-01 2026-11-08'
+SPECIAL = ' '.join(SPECIAL_SESSIONS)
 
 
 def valid(frame):
@@ -102,15 +104,26 @@ def build(yahoo, mid, nse, legacy, plan, fund, output):
         rates = (grouped.min() if policy=='lower' else grouped.max()).loc[START:END]
         dist = rates.groupby(sessions[sessions.searchsorted(rates.index)]).sum().reindex(sessions,fill_value=0.)
         if not np.isclose(dist.sum(),rates.sum()): raise ValueError('Distribution conservation failed')
+        written = []
         for field in FIELDS:
             frame = pd.DataFrame({s:base[s][field].reindex(sessions) for s in SYMBOLS})
-            frame.to_csv(root/(field.lower()+'.csv'),index_label='Date')
-            if field=='Close': frame.to_csv(root/'adj_close.csv',index_label='Date')
-        dist.rename('Distribution').to_csv(root/'liquid_distributions_provisional.csv',index_label='Date')
-        rates.rename('Gross_amount_assumed_INR').to_csv(root/'liquid_rates_reported.csv',index_label='Date')
+            path = root/(field.lower()+'.csv')
+            frame.to_csv(path,index_label='Date')
+            written.append(path)
+            if field=='Close':
+                adj_path = root/'adj_close.csv'
+                frame.to_csv(adj_path,index_label='Date')
+                written.append(adj_path)
+        dist_path = root/'liquid_distributions_provisional.csv'
+        dist.rename('Distribution').to_csv(dist_path,index_label='Date')
+        written.append(dist_path)
+        rates_path = root/'liquid_rates_reported.csv'
+        rates.rename('Gross_amount_assumed_INR').to_csv(rates_path,index_label='Date')
+        written.append(rates_path)
+        output_hashes = {p.name: sha256_file(p) for p in written}
         quality = dict(mode='exploratory_audit',primary_ready=False,sessions=len(sessions),quality={s:dict(invalid_dates=[],zero_volume_dates=[]) for s in SYMBOLS},unverified_splits=[],dividend_conflicts=list(conflicts.strftime('%Y-%m-%d')),fund_missing_session_dates=list(sessions.difference(rates.index).strftime('%Y-%m-%d')),fund_missing_calendar_dates=list(pd.date_range(START,END).difference(rates.index).strftime('%Y-%m-%d')),reported_distribution_sum=float(dist.sum()),conflict_policy=policy,exchange_rows=len(official),target_observations=len(expected),additional_conflicts_corrected=changes,blockers=['Historical calendar candidate not independently certified; January 2027 not verified','Noncash corporate actions not independently certified','Gross rate times NAV and next-session mapping provisional; cash accounting differs from compulsory unit reinvestment'])
         (root/'quality.json').write_text(json.dumps(quality,indent=2),encoding='utf-8')
-        (root/'provenance.json').write_text(json.dumps(dict(input_sha256=provenance,exchange_precedence='all available official bars',adjusted_price='close; provisional noncash no-action assumption',rate_policy=policy),indent=2),encoding='utf-8')
+        (root/'provenance.json').write_text(json.dumps(dict(schema_version=PROVENANCE_SCHEMA_VERSION,input_sha256=provenance,output_sha256=output_hashes,exchange_precedence='all available official bars',adjusted_price='close; provisional noncash no-action assumption',rate_policy=policy),indent=2),encoding='utf-8')
     return len(sessions),len(expected),len(official)
 
 

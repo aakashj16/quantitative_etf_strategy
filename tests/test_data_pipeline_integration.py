@@ -81,7 +81,9 @@ def test_preparation_recovers_missing_mid_without_certifying(source_fixture):
     quality = json.loads((f["output"] / "quality.json").read_text())
     provenance = json.loads((f["output"] / "provenance.json").read_text())
     assert quality["primary_ready"] is False
+    assert provenance["schema_version"] == 2
     assert provenance["inputs"]["yahoo"]["sha256"]
+    assert provenance["output_sha256"]["close.csv"]
     assert provenance["assumptions"]["alignment"].startswith("first session")
 
 
